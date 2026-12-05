@@ -11,7 +11,7 @@ dubbelsidigt. Kontrollera reglerna på omslaget till just din tenta.
 ## Nytt i V2
 
 - Tabellsamlingen delas ut på tentan ⇒ t-, F- och χ²-tabellerna är borttagna. Kvar finns
-  en läsguide för tabellsamlingen och normalkvantiler för QQ-plot för hand (§34).
+  en läsguide för tabellsamlingen och normalkvantiler för QQ-plot för hand (§33).
 - Sidhuvud på varje sida med sidetikett och §-intervall, plus färglegend.
 - Färgkodade teman (Grund, Räkna, Inferens, Modellbygge, Diagnostik, Tenta) i
   avsnittsrubriker, register och sidhuvud.
@@ -21,7 +21,6 @@ dubbelsidigt. Kontrollera reglerna på omslaget till just din tenta.
   inflytelserika punkter, residualmönster rad 2, under-/överanpassning.
 - Alla figurer 7 % större; brödtexten är oförändrad (8 pt).
 - ”Enkelt:”-förklaringar på vardagssvenska vid de svåraste begreppen.
-- Fler sant/falskt-påståenden.
 - Facit från tidigare tentor (2024-10-25, 2025-02-28) för att kontrollera räknartekniken.
 - Ingen R-kod; läsning av R-utskrifter (koefficient- och ANOVA-tabeller) finns kvar.
 
@@ -32,7 +31,7 @@ dubbelsidigt. Kontrollera reglerna på omslaget till just din tenta.
 | 1 | GRUNDER & RÄKNA FÖR HAND (§1–8): index · verktyg · modell/antaganden · residualmönster · beskrivande statistik · enkel regression · räknarknep · genomräknat exempel |
 | 2 | INFERENS & TOLKNING (§9–19): OLS-teori · hypotesprövning · tolkningsmallar · matrisform · ANOVA · F-test · partiellt F · t-test · prediktion · simultan inferens · R² |
 | 3 | MODELLBYGGE & DIAGNOSTIK (§20–26): indikatorer · interaktioner · polynom · inflytelserika obs. · multikollinearitet · confounding · modellval |
-| 4 | VÄLJ MODELL, SANT/FALSKT & TENTATIPS (§27–34): välj/utvärdera modell · sant/falskt · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen |
+| 4 | VÄLJ MODELL & TENTATIPS (§27–33): välj/utvärdera modell · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen |
 
 ## Källor
 
@@ -71,6 +70,13 @@ tentan 2025-10-23) och skillnaden mot regressionens s² = MSE = SSE/(n − p), s
 ”beräkna s²” betyder på tentorna (2024-10-25 uppg. 2c). För att få plats togs dubbletter bort:
 KI/PI-ordregeln i §6 och §17 (finns kvar i §2), ”responsens histogram behöver inte vara
 normalfördelat” i §5 (står i §3, §29, §33) och hierarkiregeln i §16 (står i §21, §33).
+(§-numren i de två styckena ovan gäller numreringen före 2026-12-05.)
+
+Borttaget 2026-12-05: avsnittet Sant/falskt (tidigare §29). Avsnitten efter det har
+numrerats om: GLM §29, teorisvar §30, tentatips §31, vanliga fel §32, tabellsamlingen §33.
+Responsens histogram och hierarkiregeln står kvar i §3 och §32 resp. §21 och §32.
+På sidorna 1–3 har bara registret och en §-hänvisning (§34 → §33) ändrats; på sidan 4 är
+den tredje kolumnen nu tom.
 
 ## Kompilera
 

@@ -44,7 +44,7 @@
   GRUNDER \& RÄKNA FÖR HAND (§1–8): index · verktyg · modell/antaganden · residualmönster · beskrivande statistik · enkel regression · räknarknep · genomräknat exempel\or
   INFERENS \& TOLKNING (§9–19): OLS-teori · hypotesprövning · tolkningsmallar · matrisform · ANOVA · F-test · partiellt F · t-test · prediktion · simultan inferens · R²\or
   MODELLBYGGE \& DIAGNOSTIK (§20–26): indikatorer · interaktioner · polynom · inflytelserika obs. · multikollinearitet · confounding · modellval\or
-  VÄLJ MODELL, SANT/FALSKT \& TENTATIPS (§27–34): välj/utvärdera modell · sant/falskt · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen\fi}
+  VÄLJ MODELL \& TENTATIPS (§27–33): välj/utvärdera modell · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen\fi}
 \newcommand{\tsq}[1]{\textcolor{#1}{\rule{5pt}{5pt}}}% temafärgad ruta (sidhuvud, register)
 \fancyhead[L]{\fontsize{6.5}{7}\selectfont\sffamily\textcolor{hd}{\textbf{732G53 fusklapp}}\quad\textbf{Sida \thepage/4:} \pagelabel}
 \fancyhead[R]{\fontsize{6}{7}\selectfont\sffamily
@@ -85,8 +85,6 @@
 \newcommand{\sub}[1]{{\color{hd}\sffamily\bfseries #1}\enspace}
 \newcommand{\ex}{{\color{ex}\sffamily\bfseries Ex.}\ }
 \newcommand{\obs}{{\color{BrickRed}\sffamily\bfseries OBS!}\ }
-\newcommand{\sant}{\textcolor{OliveGreen}{\sffamily\bfseries S}}
-\newcommand{\falskt}{\textcolor{BrickRed}{\sffamily\bfseries F}}
 \newcommand{\enk}[1]{{\color{cEnk}\sffamily\bfseries Enkelt:} {\itshape #1}}
 
 % ---------- matematik ----------
@@ -141,7 +139,7 @@ Källor: hietalai.github.io/statistics-in-r (Del II) och tentor 2024-10-25 – 2
 \tsq{cGrund} & Confounding, kontrollvariabel, Simpsons paradox & §\ref{sec:design} (s.\pageref{sec:design})\\
 \tsq{cBygg} & Välj bästa modell, $C_p$, AIC, validering & §\ref{sec:val} (s.\pageref{sec:val}), §\ref{sec:valj} (s.\pageref{sec:valj})\\
 \tsq{cBygg} & Är modellen bra/lämplig? Jämför modeller (residualer, $R^2_a$) & §\ref{sec:utvardera} (s.\pageref{sec:utvardera})\\
-\tsq{cTenta} & Sant/falskt-påståenden; korta svar på teorifrågor & §\ref{sec:sf} (s.\pageref{sec:sf}), §\ref{sec:teorisvar} (s.\pageref{sec:teorisvar})\\
+\tsq{cTenta} & Korta svar på teorifrågor & §\ref{sec:teorisvar} (s.\pageref{sec:teorisvar})\\
 \tsq{cTenta} & Läsa tabellsamlingen ($t$, $F$, $z$); QQ-kvantiler för hand & §\ref{sec:tab} (s.\pageref{sec:tab})
 \end{tabular*}}
 
@@ -685,53 +683,6 @@ Partiellt $F$ (mod\_4 är nästlad i mod\_3): $F=\frac{(624\,728\,614-507\,449\,
 \sect[cBygg]{Utvärdera en modell – ”Är modellen bra och lämplig?”}{sec:utvardera}
 \textbf{Lämplig} = antagandena i §\ref{sec:modell} uppfyllda – skriv \emph{vad du ser} och \emph{vad det betyder}; extremvärden/inflytelserika observationer (DFFITS, Cook) – nämn dem och föreslå undersökning. \textbf{Bra} = högt $R^2$/$R^2_a$ (ange siffran), signifikant $F$-test, rimliga och signifikanta koefficienter, ingen allvarlig multikollinearitet, lagom komplex. Avsluta med en samlad bedömning + förbättringsförslag (transformera $Y$, lägg till variabel/interaktion, undersök extremvärden).\\
 \ex (2025-02-28, 1d) ”Förklaringsgraden är hög ($\approx0.91$) och modellen är signifikant enligt $F$-testet. Residualerna är ungefär normalfördelade (klockformat histogram, QQ-punkterna följer linjen) men det finns många extremvärden i båda riktningarna. Variansen ökar med större anpassade värden ⇒ lika varians är inte uppfyllt. Extremvärdena bör undersökas (DFFITS, Cook's distance) och en transformation av $Y$ övervägas.”
-
-% ======================================================================
-\sect[cTenta]{Sant/falskt – påståenden från tidigare tentor}{sec:sf}
-{\footnotesize Uppgiften: markera 2 korrekta resp.\ 2 falska påståenden; fel markering ger $-1$ p ⇒ markera bara det du är säker på. \sant = sant, \falskt = falskt.}
-\begin{itemize}[leftmargin=7pt,labelsep=2pt]
-\item[\falskt] $F$-test för modellen och partiellt $F$-test undersöker samma hypoteser. (Alla $\beta$ resp.\ en delmängd.)
-\item[\falskt] Ett $t$-test kan avgöra om en kategorisk variabel med flera nivåer har samband med $Y$. (Partiellt $F$. 2 nivåer = 1 indikator ⇒ $t$-test räcker.)
-\item[\sant] Kvantitativ variabel: ”när variabeln ökar en enhet förändras $Y$ med koefficientens värde” (givet övriga konstanta).
-\item[\falskt] Kategorisk variabel tolkas som ”ökar med en enhet”. (Jämförelse mot referenskategorin.)
-\item[\falskt] Normalfördelningen kontrolleras med histogram över responsvariabeln. (Över residualerna.)
-\item[\sant] Stark korrelation mellan förklarande variabler riskerar problem med multikollinearitet.
-\item[\sant] En kontrollvariabel justerar effekten av de andra variablerna för att hantera confounding.
-\item[\falskt] Jackknife-residualer anger residualen i enheten ”standardavvikelser från residualernas medelvärde”. (Det gör standardiserade residualer.)
-\item[\sant] En kvalitativ variabel modelleras med en indikatorvariabel färre än antalet kategorier.
-\item[\sant] Polynom kan modellera icke-linjära samband i en linjär modell.
-\item[\sant] $\SSq(X_2|X_1)$ beskriver hur mycket variation $X_2$ tillför en modell som redan innehåller $X_1$.
-\item[\falskt] Pearsons korrelationskoefficient är alltid lämplig för att mäta styrkan i ett samband. (Bara linjära.)
-\item[\falskt] Förklaringsgraden $R^2$ straffar modellen för antalet variabler. (Det gör $R^2_a$.)
-\item[\sant] Den justerade förklaringsgraden straffar måttet utifrån antalet variabler i modellen.
-\item[\falskt] En låg justerad förklaringsgrad visar på en bättre modell.
-\item[\sant] Cook's distance visar om en observation har inflytande på alla anpassade värden.
-\item[\sant] DFFITS visar om en observation har inflytande på sitt eget anpassade värde.
-\item[\falskt] Framåtval, bakåteliminering eller stegvis regression leder alltid till den bästa modellen.
-\item[\sant] Ett lägre AIC-värde är önskvärt när modeller jämförs.
-\item[\falskt] Det enda sättet att bedöma en modells generaliserbarhet är extern validering. (T.ex.\ AIC.)
-\item[\falskt] I en observationsstudie med två förklarande variabler är $\SSY=\SSq(X_1)+\SSq(X_2)+\SSE$. (Rätt: $\SSq(X_1)+\SSq(X_2|X_1)+\SSE$.)
-\item[\sant] I enkel linjär regression testar det tvåsidiga $t$-testet för lutningen samma hypoteser som $F$-testet för modellen ($F=t^2$).
-\end{itemize}
-\textbf{Fler troliga påståenden:}
-\begin{itemize}[leftmargin=7pt,labelsep=2pt]
-\item[\sant] $R^2$ kan aldrig minska när en variabel läggs till.
-\item[\sant] Sekventiella SS beror på variablernas ordning (men summerar alltid till $\SSR$); $\SSE$ och $\SSR$ gör det inte.
-\item[\falskt] Ett icke-signifikant intercept ska tas bort ur modellen.
-\item[\sant] Prediktionsintervallet är bredare än konfidensintervallet för medelvärdet vid samma $x_0$.
-\item[\falskt] Hög leverage innebär alltid att observationen är inflytelserik.
-\item[\falskt] $p$-värdet är sannolikheten att $H_0$ är sann.
-\item[\falskt] En observationsstudie kan påvisa kausala samband.
-\item[\sant] Centrering minskar multikollinearitet mellan $X$ och $X^2$; den ändrar $b_0$ och $b_1$ men inte $b_2$, $\hat y$ eller $R^2$.
-\item[\falskt] Bonferroniintervall blir smalare ju fler intervall som skattas.
-\item[\sant] I enkel linjär regression är $R^2$ kvadraten på Pearsons $r$.
-\item[\falskt] Leverage mäter hur avvikande observationen är i $Y$-led. (I $X$-led; $Y$-led = jackknife/standardiserad residual.)
-\item[\falskt] Vid ensidig mothypotes används $t_{df;1-\alpha/2}$. ($t_{df;1-\alpha}$.)
-\item[\sant] Residualerna summerar till 0 i en modell med intercept.
-\item[\falskt] Standardiserade residualer tar hänsyn till observationens leverage. (Det gör studentiserade/jackknife.)
-\item[\falskt] MSPR beräknas på träningsdata. (Valideringsdata.)
-\item[\sant] Ett signifikant $F$-test betyder att minst en (inte alla) lutningsparametrar är skild från 0.
-\end{itemize}
 
 % ======================================================================
 \sect[cBygg]{Utblick: logistisk regression och GLM (kap.\ 10–11)}{sec:glm}
