@@ -3,7 +3,7 @@
 %  Tillåtet: två A4-blad dubbelsidigt => exakt 4 sidor (A4 liggande).
 %  Bygger på kurssidan https://hietalai.github.io/statistics-in-r/
 %  (Del II Regressionsanalys, kap. 1-11) samt tentor 2024-10-25,
-%  2025-01-20, 2025-02-28 och 2025-10-23.
+%  2025-01-20, 2025-02-28, 2025-10-23, 2025-12-08, 2026-01-23 och 2026-10-23.
 %  Kompilera: pdflatex fusklapp_732G53.tex  (kör två gånger för korsreferenser)
 % ======================================================================
 \documentclass[8pt]{extarticle}
@@ -41,10 +41,10 @@
 % ---------- utseende ----------
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
 \newcommand{\pagelabel}{\ifcase\value{page}\or
-  GRUNDER \& RÄKNA FÖR HAND (§1–8): index · verktyg · modell/antaganden · residualmönster · beskrivande statistik · enkel regression · räknarknep · genomräknat exempel\or
-  INFERENS \& TOLKNING (§9–19): OLS-teori · hypotesprövning · tolkningsmallar · matrisform · ANOVA · F-test · partiellt F · t-test · prediktion · simultan inferens · R²\or
-  MODELLBYGGE \& DIAGNOSTIK (§20–26): indikatorer · interaktioner · polynom · inflytelserika obs. · multikollinearitet · confounding · modellval\or
-  VÄLJ MODELL \& TENTATIPS (§27–35): välj/utvärdera modell · uppgift 2 i–iv · studentiserade residualer · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen\fi}
+  UPPGIFT 1 a–c (§1–7): tentakarta · recept a–f · spridningsdiagram · enkel regression · räknarknep · antaganden · studentiserade residualer\or
+  UPPGIFT 1 d–f \& INFERENS (§8–17): residualmönster · hypotesprövning · t-test/KI · ANOVA · F-test · vilket verktyg · tolkningsmallar · genomräknat exempel · prediktion · simultan inferens\or
+  UPPGIFT 2 i–iv (§18–25): recept + exempel · partiellt F · R² · indikatorer · interaktioner · polynom/centrering · multikollinearitet · utvärdera modell\or
+  VÄLJ MODELL \& TENTATIPS (§26–33): välj modell · modellval · inflytelserika obs. · confounding · teori/matris · tentatips · vanliga fel · tabellsamlingen\fi}
 \newcommand{\tsq}[1]{\textcolor{#1}{\rule{5pt}{5pt}}}% temafärgad ruta (sidhuvud, register)
 \fancyhead[L]{\fontsize{6.5}{7}\selectfont\sffamily\textcolor{hd}{\textbf{732G53 fusklapp}}\quad\textbf{Sida \thepage/4:} \pagelabel}
 \fancyhead[R]{\fontsize{6}{7}\selectfont\sffamily
@@ -113,131 +113,48 @@
 
 \noindent{\color{hd}\sffamily\bfseries\large 732G53 Linjär regression – fusklapp}\hfill
 {\footnotesize \textbf{Notation:} $n$ = antal obs., $k$ = antal förklarande variabler (lutningsparametrar), $p=k+1$ = antal parametrar, $df_E=n-(k+1)$.\quad
-Källor: hietalai.github.io/statistics-in-r (Del II) och tentor 2024-10-25 – 2025-10-23.}
+Källor: hietalai.github.io/statistics-in-r (Del II) och tentor 2024-10-25 – 2026-10-23.}
 
 \begin{multicols*}{3}
 \raggedcolumns
-
 % ======================================================================
-\sect[cGrund]{Hitta rätt avsnitt – vanliga tentafrågor}{sec:index}
+\sect[cTenta]{Tentakarta – uppgift → avsnitt}{sec:index}
 {\small
-\begin{tabular*}{\linewidth}{@{}l@{\hspace{2.5pt}}l@{\extracolsep{\fill}}r@{}}
-\tsq{cRakna} & $b_0$, $b_1$, $s^2=\MSE$, ANOVA, test, KI/PI för hand (enkel regr.) & §\ref{sec:slr} (s.\pageref{sec:slr}), §\ref{sec:ex} (s.\pageref{sec:ex})\\
-\tsq{cGrund} & Ange/kontrollera antagandena, tolka residualdiagram/QQ-plot & §\ref{sec:modell} (s.\pageref{sec:modell}), §\ref{sec:monster} (s.\pageref{sec:monster})\\
-\tsq{cGrund} & Spridningsdiagram, korrelationsmatris; $\bar x$, $s^2$, kvartiler & §\ref{sec:utforska} (s.\pageref{sec:utforska})\\
-\tsq{cGrund} & OLS-egenskaper, normalekvationer & §\ref{sec:teori} (s.\pageref{sec:teori})\\
-\tsq{cInfer} & Hypotesprövningens steg, $p$-värde & §\ref{sec:test} (s.\pageref{sec:test})\\
-\tsq{cGrund} & Tolka koefficient, $R^2$, intervall & §\ref{sec:tolk} (s.\pageref{sec:tolk})\\
-\tsq{cBygg} & Tolka och testa indikator, interaktion & §\ref{sec:dummy} (s.\pageref{sec:dummy}), §\ref{sec:inter} (s.\pageref{sec:inter})\\
-\tsq{cInfer} & Läs R-utskrift, $R^2$ ur ANOVA-tabell, sekventiella SS & §\ref{sec:anova} (s.\pageref{sec:anova}), §\ref{sec:R2} (s.\pageref{sec:R2})\\
-\tsq{cInfer} & $F$-test för modellen / $t$-test för en parameter & §\ref{sec:F} (s.\pageref{sec:F}), §\ref{sec:t} (s.\pageref{sec:t})\\
-\tsq{cInfer} & Partiellt $F$: kvalitativ variabel, ”kan modellen reduceras?” & §\ref{sec:partF} (s.\pageref{sec:partF})\\
-\tsq{cInfer} & Prediktion; flera intervall samtidigt (Bonferroni m.fl.) & §\ref{sec:pred} (s.\pageref{sec:pred}), §\ref{sec:simultan} (s.\pageref{sec:simultan})\\
-\tsq{cBygg} & Polynom, transformation, centrering & §\ref{sec:poly} (s.\pageref{sec:poly})\\
-\tsq{cDiag} & Leverage, jackknife, DFFITS, Cook's distance & §\ref{sec:infl} (s.\pageref{sec:infl})\\
-\tsq{cDiag} & Korrelationsmatris, VIF, multikollinearitet & §\ref{sec:vif} (s.\pageref{sec:vif})\\
-\tsq{cGrund} & Confounding, kontrollvariabel, Simpsons paradox & §\ref{sec:design} (s.\pageref{sec:design})\\
-\tsq{cBygg} & Välj bästa modell, $C_p$, AIC, validering & §\ref{sec:val} (s.\pageref{sec:val}), §\ref{sec:valj} (s.\pageref{sec:valj})\\
-\tsq{cBygg} & Är modellen bra/lämplig? Jämför modeller (residualer, $R^2_a$) & §\ref{sec:utvardera} (s.\pageref{sec:utvardera})\\
-\tsq{cTenta} & Uppgift 2 i–iv; studentiserade residualer på $\alpha$\,\% & §\ref{sec:upp2} (s.\pageref{sec:upp2}), §\ref{sec:stud} (s.\pageref{sec:stud})\\
-\tsq{cTenta} & Korta svar på teorifrågor & §\ref{sec:teorisvar} (s.\pageref{sec:teorisvar})\\
-\tsq{cTenta} & Läsa tabellsamlingen ($t$, $F$, $z$); QQ-kvantiler för hand & §\ref{sec:tab} (s.\pageref{sec:tab})
+\newcommand{\sr}[1]{§\ref{#1}\,(s.\pageref{#1})}%
+\begin{tabular*}{\linewidth}{@{}l@{\hspace{3pt}}l@{\extracolsep{\fill}}r@{}}
+\multicolumn{3}{@{}l}{\tsq{cTenta}\ \textbf{Uppgift 1} (≈13\,p): enkel regression för hand, $n\approx6$–$10$ – recept \sr{sec:upp1}}\\
+a & Spridningsdiagram & \sr{sec:utforska}\\
+b & $b_0$, $b_1$ + tolkning av $b_1$ & \sr{sec:slr}, \sr{sec:tolk}\\
+c & Antaganden + skisser \emph{eller} studentiserade residualer & \sr{sec:modell}, \sr{sec:stud}\\
+d & KI för lutningen \emph{eller} ensidigt $t$-test (7 steg) & \sr{sec:slr}, \sr{sec:test}\\
+e & ANOVA-tabell + $F$-test & \sr{sec:anova}, \sr{sec:F}\\
+f & KI eller PI vid $x_0$ & \sr{sec:slr}, \sr{sec:verktyg}\\
+& Genomräknat exempel (2025-10-23, a–g) & \sr{sec:ex}\\[1pt]
+\multicolumn{3}{@{}l}{\tsq{cTenta}\ \textbf{Uppgift 2} (7\,p): välj bland fyra modeller – recept + ex.\ 2026-10-23 \sr{sec:upp2}}\\
+i & För- och nackdelar: $R^2_a$, $t$, residualer, korrelationer & \sr{sec:t}, \sr{sec:utvardera}, \sr{sec:vif}\\
+ii & Partiellt $F$ mellan nästlade modeller & \sr{sec:partF}\\
+iii & Tolka: indikator, interaktion, centrerad kvadrat & \sr{sec:dummy}, \sr{sec:inter}, \sr{sec:poly}\\
+iv & Prediktion – centrera $x_0$, kvadrera sedan & \sr{sec:poly}\\
+& Ex.\ 2025-10-23 (fyra modeller, partiellt $F$) & \sr{sec:valj}\\[1pt]
+\multicolumn{3}{@{}l}{\tsq{cGrund}\ \textbf{Övrigt och uppslag}}\\
+& R-utskrift, sekventiella SS, $R^2$ ur ANOVA-tabell & \sr{sec:anova}, \sr{sec:R2}\\
+& Leverage, jackknife, DFFITS, Cook's distance & \sr{sec:infl}\\
+& Modellval ($C_p$, AIC, MSPR), confounding & \sr{sec:val}, \sr{sec:design}\\
+& Prediktion multipel regr., simultan inferens, teori & \sr{sec:pred}, \sr{sec:simultan}, \sr{sec:teori}\\
+& Tabellsamlingen ($t$, $F$, $z$), QQ-kvantiler, vanliga fel & \sr{sec:tab}, \sr{sec:fel}
 \end{tabular*}}
 
 % ======================================================================
-\sect[cGrund]{Vilket verktyg? – fråga → metod → jämför med}{sec:verktyg}
-{\footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.28\linewidth-4\tabcolsep\relax}@{}}
-\emph{Frågan säger} & \emph{Använd} & \emph{Jämför med / gräns}\\\hline
-”har $X_j$ en effekt?” (en kvantitativ variabel); ”positiv/negativ effekt” ⇒ ensidigt & $t=b_j/s_{b_j}$ (§\ref{sec:t}) & $t_{n-p;\,1-\alpha/2}$; ensidigt $t_{n-p;\,1-\alpha}$\\
-”testa modellen” / ”är modellen signifikant?” & $F=\MSR/\MSE$ (§\ref{sec:F}) & $F_{k,\,n-p;\,1-\alpha}$\\
-”kan A reduceras till B?”, kvalitativ variabel ($c$ nivåer), ”behövs interaktion/polynom?” & partiellt $F$ (§\ref{sec:partF}) & $F_{s,\,n-p_F;\,1-\alpha}$\\
-”genomsnittlig/förväntad”, ”konfidensintervall” – KI även om ”en villa” nämns & \textbf{KI} $\hat y_0\pm t\,s_{\hat y_0}$ (§\ref{sec:slr}, §\ref{sec:pred}) & –\\
-”ny/enskild observation”, ”prediktionsintervall” & \textbf{PI} $\hat y_0\pm t\sqrt{\MSE+s^2_{\hat y_0}}$ & –\\
-”flera parametrar/intervall samtidigt” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{Bonferroni $B$, Working–Hotelling $W$, Scheffé $S$ (§\ref{sec:simultan}) – välj minsta multiplikatorn}\\
-”avvikande i $x$-led / i $y$-led / inflytelserik?” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$h_i>2p/n$; jackknife $|r_{(-i)}|>2$–$3$; $|\text{DFFITS}|>1$ el.\ $2\sqrt{p/n}$; Cook $>1$ el.\ A.10-värde$/(n-p)$ (§\ref{sec:infl})}\\
-”multikollinearitet?” & korrelationsmatris, VIF (§\ref{sec:vif}) & $|r|>0.9$; VIF $>10$; medel-VIF $>5$\\
-”bästa modell (olika storlek)?” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$R^2_a$ (hög), $C_p\approx p$, AIC (låg), MSPR (låg) (§\ref{sec:val})}\\
-”förklaringsgrad ur ANOVA-tabell” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$R^2=1-\SSE/\SSY$, $\SSY$ = summan av \textbf{alla} SS-rader (§\ref{sec:anova})}
-\end{tabular}}
-
-% ======================================================================
-\sect[cGrund]{Modell och antaganden}{sec:modell}
-$Y_i=\beta_0+\beta_1X_{i1}+\dots+\beta_kX_{ik}+E_i$,\quad $E_i\iid N(0,\sigma^2)$
-\;⇔\; $Y|X\iid N(\mu_{Y|X},\sigma^2)$ med $\mu_{Y|X}=E[Y|X]=\beta_0+\beta_1X_1+\dots$ (väntevärdet saknar felterm).
-Skattad modell: $\hat y_i=b_0+b_1x_{i1}+\dots+b_kx_{ik}$ ($b_j=\hat\beta_j$); residual $e_i=y_i-\hat y_i$ skattar $E_i$.
-Minsta kvadratmetoden (OLS) väljer $b_j$ som minimerar $\SSE=\sum e_i^2$. \enk{linjen är vår bästa gissning av $Y$ när vi vet $X$; residualen är hur mycket gissningen missade för en punkt. OLS väljer linjen så att summan av alla missar i kvadrat blir minimal.}
-
-\sub{Antaganden}(1) för varje $X$ finns en slumpvariabel $Y$ med ändligt medelvärde och varians; (2) oberoende observationer; (3) linjäritet: $\mu_{Y|X}$ linjär i parametrarna; (4) lika varians $\sigma^2_{Y|X}\equiv\sigma^2$ (homoskedasticitet); (5) $Y|X$ normalfördelad.
-\obs Inget antagande om att $Y$ självt är normalfördelat – kontrollera \emph{residualerna}. Kontrollera antagandena \emph{innan} test/intervall tolkas.
-
-\sub{Kontroll}(✓ = uppfyllt, ✗ = ej uppfyllt)
-\begin{itemize}
-\item \textbf{Linjäritet} – $e$ mot $\hat y$ (och mot varje $X_j$). ✓ slumpmässig svärm kring 0 utan mönster. ✗ krökt/U-format mönster (även krökt QQ) ⇒ lägg till $X^2$, interaktion, saknad variabel eller transformera.
-\item \textbf{Lika varians} – $e$ mot $\hat y$. ✓ jämnbrett band: två parallella linjer längs min/max ramar in punkterna. ✗ tratt/kon (spridningen ökar/minskar med $\hat y$) ⇒ transformera $Y$ ($\ln Y$, $\sqrt Y$).
-\item \textbf{Normalfördelning} – histogram och QQ-plot av residualerna. ✓ symmetrisk klockform kring 0; punkterna följer linjen. ✗ skev, flera toppar (saknad grupperingsvariabel), S-form/tunga svansar, extremvärden.
-\item \textbf{Oberoende} – $e$ mot observationsordning (linjediagram) + hur data samlats in. ✓ inget mönster (”slump”). ✗ trender/vågor: tidsserier, upprepade mätningar på samma enhet, familjer, närliggande platser.
-\end{itemize}
-Litet $n$ (t.ex.\ 6): svårt att bedöma – skriv det. \emph{Formulering:} ”Residualerna ser approximativt normalfördelade ut: histogrammet är symmetriskt och klockformat kring 0 och punkterna i QQ-diagrammet följer linjen. Residualerna mot anpassade värden bildar ett jämnbrett band utan mönster ⇒ linjäritet och lika varians verkar uppfyllda.”
-
-\begin{figrad}
-\begin{tikzpicture}[x=\figunit,y=\figunit]
-\pgfmathsetseed{11}
-\begin{scope}
-  \miniram{OK}\draw[gray] (0,0)--(1.6,0);
-  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.33*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=1.72\figunit]
-  \miniram{Tratt: ej lika varians}\draw[gray] (0,0)--(1.6,0);
-  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{(0.03+0.3*\xx)*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=3.44\figunit]
-  \miniram{Krökt: ej linjärt}\draw[gray] (0,0)--(1.6,0);
-  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.75*((\xx-0.8)*(\xx-0.8)-0.2)+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=5.16\figunit]
-  \miniram{QQ: OK}\draw[gray] (0.15,-0.42)--(1.45,0.42);
-  \foreach \u in {-1,-0.9,...,1.01}{\pgfmathsetmacro\v{\u+0.07*rand}\fill[hd] (0.8+0.65*\u,0.42*\v) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=6.88\figunit]
-  \miniram{QQ: S-form/krökt}\draw[gray] (0.15,-0.32)--(1.45,0.32);
-  \foreach \u in {-1,-0.9,...,1.01}{\pgfmathsetmacro\v{\u+0.55*\u*\u*\u}\fill[hd] (0.8+0.65*\u,0.31*\v) circle (0.55pt);}
-\end{scope}
-\end{tikzpicture}
-\\[1pt]
-\begin{tikzpicture}[x=\figunit,y=\figunit]
-\pgfmathsetseed{7}
-\begin{scope}
-  \miniram{Två band: saknad\\grupp/indikator}\draw[gray] (0,0)--(1.6,0);
-  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.22+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{-0.22+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=1.72\figunit]
-  \miniram{Kors/solfjäder:\\saknad interaktion}\draw[gray] (0,0)--(1.6,0);
-  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.45*(\xx-0.8)+0.05*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{-0.45*(\xx-0.8)+0.05*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=3.44\figunit]
-  \miniram{QQ: båda ändar över\\linjen = högerskev}\draw[gray] (0.15,-0.36)--(1.45,0.36);
-  \foreach \u in {-1,-0.9,...,1.01}{\fill[hd] (0.8+0.65*\u,{0.33*\u+0.17*(\u*\u-0.33)}) circle (0.55pt);}
-\end{scope}
-\begin{scope}[xshift=5.16\figunit]
-  \miniram{Histogram: skevt\\(transformera $Y$)}
-  \foreach \h [count=\i] in {0.30,0.75,0.55,0.32,0.18,0.10,0.05}{\filldraw[fill=hd!55,draw=hd] ({0.15+0.185*(\i-1)},-0.42) rectangle ++(0.185,\h);}
-\end{scope}
-\begin{scope}[xshift=6.88\figunit]
-  \miniram{Histogram: två toppar\\(grupper)}
-  \foreach \h [count=\i] in {0.12,0.42,0.62,0.30,0.16,0.40,0.66,0.36,0.10}{\filldraw[fill=hd!55,draw=hd] ({0.125+0.15*(\i-1)},-0.42) rectangle ++(0.15,\h);}
-\end{scope}
-\end{tikzpicture}
-\end{figrad}
-
-% ======================================================================
-\sect[cGrund]{Läsa QQ-plot och residualmönster}{sec:monster}
-\begin{itemize}
-\item \textbf{QQ-plot} (observerade mot teoretiska kvantiler): längs linjen ⇒ normalfördelat. Båda ändarna \emph{över} linjen (konvex) ⇒ högerskev; båda \emph{under} (konkav) ⇒ vänsterskev; vänster ände under och höger över (S-form) ⇒ tunga svansar/extremvärden; tvärtom ⇒ lätta svansar; hopp/trappsteg ⇒ grupper. Krökt mönster kan också spegla icke-linjäritet (kurssidan).
-\item \textbf{$e$ mot $\hat y$:} två eller flera band ⇒ saknad kategorisk variabel (mod\_2 i tenta 2025-10-23); kors-/solfjädersmönster ⇒ saknad interaktion; enstaka punkt långt från 0 ⇒ möjligt extremvärde (kontrollera standardiserad/jackknife-residual); punkter långt ut i $\hat y$-led (även med liten $e$) ⇒ möjlig hög leverage – kontrollera $h$, Cook (§\ref{sec:infl}).
-\end{itemize}
+\sect[cTenta]{Uppgift 1 steg för steg (a–f) – ex.\ tenta 2026-10-23}{sec:upp1}
+Redovisa formel → insatta värden → svar (3 decimaler) → mening i sammanhanget (§\ref{sec:raknare}).\\
+\textbf{a. Figur} (§\ref{sec:utforska}): spridningsdiagram, förklarande $X$ på $x$-axeln, respons $Y$ på $y$-axeln, axeltitlar med enhet; beskriv riktning, styrka, form och extremvärden.\\
+\textbf{b. Regressionsmodell} (§\ref{sec:slr}): $b_1=S_{xy}/S_{xx}$, $b_0=\bar y-b_1\bar x$. Skriv modellen med variabelnamnen och \emph{tolka} $b_1$ (värde, enhet, ”i genomsnitt”).\\
+\ex $\widehat{\text{Depression}}=42.640-0.0936\cdot\text{Aktivitet}$: en minut mer fysisk aktivitet per vecka ⇒ i genomsnitt ca 0.094 enheter lägre depressionsskattning.\\
+\textbf{c. Antaganden} (§\ref{sec:modell}): ange alla fyra (linjäritet, lika varians, normalfördelning, oberoende), vilket diagram som kontrollerar vart och ett, skissa uppfyllt mot ej uppfyllt för varje och bedöm sedan din modell. \emph{Eller:} studentiserade residualer på $\alpha$\,\% (§\ref{sec:stud}).\\
+\textbf{d. KI för lutningen:} $b_1\pm t_{n-2;1-\alpha/2}\,s_{b_1}$, $s_{b_1}=s/\sqrt{S_{xx}}$. ”Med 90\,\% konfidens täcker intervallet den \emph{sanna} lutningen $\beta_1$” (inte den skattade $b_1$). \emph{Eller:} ensidigt $t$-test med alla 7 steg (§\ref{sec:test}); ”negativ effekt” ⇒ $H_a{:}\ \beta_1<0$, förkasta om $t<-t_{n-2;1-\alpha}$.\\
+\ex $H_0{:}\ \beta_1\ge0$ (=0) mot $H_a{:}\ \beta_1<0$, $\alpha=0.10$. $s=7.224$, $S_{xx}=54\,688.89$ ⇒ $s_{b_1}=0.03089$; $t=-0.09364/0.03089=-3.031<-t_{7;0.90}=-1.415$ ⇒ förkasta $H_0$: på 10\,\% nivå finns stöd för att mer fysisk aktivitet ger lägre depressionsskattning.\\
+\textbf{e. ANOVA + $F$-test} (§\ref{sec:anova}, §\ref{sec:F}): $df$ $=1$, $n-2$, $n-1$; $F=\MSR/\MSE$ mot $F_{1,\,n-2;\,1-\alpha}$; kontroll $F=t^2$. Skriv beslut \emph{och} slutsats i ord.\\
+\textbf{f. Intervall vid $x_0$} (§\ref{sec:slr}): intervalltypen i frågan avgör. ”Konfidensintervall”, ”genomsnittlig” ⇒ KI; ”prediktionsintervall”, ”en ny/enskild” ⇒ PI (”$1+$” under roten). ”Förväntad” anger bara $\hat y_0$: 2025-12-08 f, ”förväntad ozonnivå med 80\,\% prediktionsintervall” ⇒ PI. $x_0$ utanför observerade $x$ ⇒ skriv att det är extrapolering (2026-01-23 f: $x_0=50$, data 5–26).
 
 % ======================================================================
 \sect[cGrund]{Beskrivande statistik och spridningsdiagram}{sec:utforska}
@@ -317,46 +234,109 @@ Smalast vid $x_0=\bar x$; PI alltid bredare än KI (KI eller PI? Se §\ref{sec:v
 \end{itemize}
 
 % ======================================================================
-\sect[cRakna]{Genomräknat exempel – tenta 2025-10-23, uppg.\ 1 ($n=6$)}{sec:ex}
-$x$ = boendeyta (m$^2$), $y$ = elkostnad (kr/år).\\
-{\footnotesize
-\begin{tabular}{@{}l|rrrrrr|l@{}}
-$i$ & 1 & 2 & 3 & 4 & 5 & 6 & \\\hline
-$x$ & 207 & 168 & 165 & 99 & 176 & 139 & $\sum=954$\\
-$y$ & 23546 & 20149 & 18971 & 12948 & 21532 & 14190 & $\sum=111\,336$\\
-$\hat y$ & 23783.3 & 19536.1 & 19209.4 & 12021.8 & 20407.4 & 16377.9 & \\
-$e$ & $-237.3$ & 612.9 & $-238.4$ & 926.2 & 1124.6 & $-2187.9$ & $\sum=0$\\
-$h_i$ & 0.51 & 0.18 & 0.17 & \textbf{0.70} & 0.21 & 0.23 & $\sum=p=2$
-\end{tabular}}\\[1pt]
-$\sum x^2=158\,396$, $\sum y^2=2\,152\,928\,986$, $\sum xy=18\,433\,163$, $\bar x=159$, $\bar y=18\,556$.\\
-$S_{xx}=158\,396-954^2/6=6710$;\; $S_{yy}=86\,978\,170$;\; $S_{xy}=18\,433\,163-954\cdot111\,336/6=730\,739$.\\
-\textbf{a)} Spridningsdiagram boendeyta ($x$) mot elkostnad ($y$): starkt, positivt, linjärt samband.\\
-\textbf{b)} $b_1=730\,739/6710=108.903$;\; $b_0=18\,556-108.90298\cdot159=1240.426$\\
-⇒ $\hat y=1240.426+108.903\,x$. \emph{Tolkning:} varje extra m$^2$ ger i genomsnitt ca 109 kr/år högre elkostnad. $b_0$ tolkas ej ($x=0$ ligger utanför data).
-$\SSR=b_1S_{xy}=79\,579\,655$, $\SSE=7\,398\,515$, $\MSE=\SSE/4=1\,849\,629$, $s=1360.0$, $R^2=0.915$ ($r=0.957$): 91.5\,\% av variationen i elkostnad förklaras av boendeytan.\\
-\textbf{c)} Antagandena och hur de kontrolleras: §\ref{sec:modell}.\\
-\textbf{d)} $e$ mot $\hat y$: inget tydligt mönster, men $n=6$ gör bedömningen osäker. QQ-plot: normalkvantilerna $\pm0.21,\pm0.67,\pm1.38$ (tabell §\ref{sec:tab}) mot sorterade $e$. Obs.\ 6 ($e=-2188$, $e/s=-1.61$, jackknife $-3.9$) avviker; $|\text{DFFITS}|=2.12>1$ (eget värde), Cook $0.49<1$. Obs.\ 4 ($x=99$): $h=0.70>2p/n=0.67$, DFFITS $2.13>1$, Cook $1.85>1$ ⇒ inflytelserik. \emph{Slutsats:} linjäritet/lika varians: inget mönster, osäkert ($n=6$); normalfördelning: QQ ≈ linjen utom obs.\ 6; oberoende: rimligt (slumpmässigt urval).\\
-\sub{§\ref{sec:ex} forts.}\textbf{e)} $H_0{:}\ \beta_1\le0$ (=0) mot $H_a{:}\ \beta_1>0$, $\alpha=0.10$. $s_{b_1}=1360.0/\sqrt{6710}=16.603$; $t=108.903/16.603=6.559>t_{4;0.90}=1.533$ ⇒ förkasta $H_0$: boendeyta har en positiv effekt på elkostnaden ($p\approx0.0014$).\\
-\textbf{f)} {\footnotesize
-\begin{tabular}[t]{@{}lrrrr@{}}
-Källa & $df$ & SS & MS & $F$\\\hline
-Regression & 1 & 79\,579\,655 & 79\,579\,655 & 43.025\\
-Residual & 4 & 7\,398\,515 & 1\,849\,629 & \\
-Total & 5 & 86\,978\,170 & &
-\end{tabular}}\\[1pt]
-$H_0{:}\ \beta_1=0$ mot $H_a{:}\ \beta_1\neq0$; $F=43.025>F_{1,4;0.95}=7.71$ ⇒ förkasta $H_0$: modellen är signifikant ($F=t^2=6.559^2$).\\
-\textbf{g)} $x_0=150$: \ $\hat y_0=1240.426+108.90298\cdot150=17\,575.873$\\
-$s_{\hat y_0}=1360.011\sqrt{\tfrac16+\tfrac{(150-159)^2}{6710}}=574.978$;\quad $t_{4;0.975}=2.776445$\\
-95\,\% KI: $17\,575.873\pm2.776445\cdot574.978=[15\,979.479;\ 19\,172.267]$ kr/år (PI för en enskild villa: $[13\,476.287;\ 21\,675.460]$). \emph{Med 95\,\% konfidens täcker intervallet den genomsnittliga elkostnaden för villor på 150 m$^2$.}\par
-{\footnotesize\textbf{Kontrollera din räknarteknik} (tidigare tentor): 2024-10-25 uppg.\ 2 ($n=11$, maskiner $x$, minuter $y$): $\sum x=43$, $\sum y=1184$, $\sum x^2=201$, $\sum y^2=147\,552$, $\sum xy=5438$ ⇒ $S_{xx}=32.9091$, $S_{xy}=809.6364$, $b_1=24.602$, $b_0=11.464$, $\hat y(4)=109.873$, $\SSE=191.7017$, $s^2=\SSE/9=21.300$. 2025-02-28 uppg.\ 3 ($n=12$, näbblängd $x$ → näbbredd $y$): $\sum x=573.3$, $\sum y=197.8$, $\sum x^2=27\,468.73$, $\sum y^2=3290.76$, $\sum xy=9466.36$ ⇒ $S_{xx}=79.3225$, $S_{xy}=16.465$, $b_1=0.208$, $b_0=6.567$.\par}
+\sect[cGrund]{Modell och antaganden}{sec:modell}
+$Y_i=\beta_0+\beta_1X_{i1}+\dots+\beta_kX_{ik}+E_i$,\quad $E_i\iid N(0,\sigma^2)$
+\;⇔\; $Y|X\iid N(\mu_{Y|X},\sigma^2)$ med $\mu_{Y|X}=E[Y|X]=\beta_0+\beta_1X_1+\dots$ (väntevärdet saknar felterm).
+Skattad modell: $\hat y_i=b_0+b_1x_{i1}+\dots+b_kx_{ik}$ ($b_j=\hat\beta_j$); residual $e_i=y_i-\hat y_i$ skattar $E_i$.
+Minsta kvadratmetoden (OLS) väljer $b_j$ som minimerar $\SSE=\sum e_i^2$. \enk{linjen är vår bästa gissning av $Y$ när vi vet $X$; residualen är hur mycket gissningen missade för en punkt. OLS väljer linjen så att summan av alla missar i kvadrat blir minimal.}
+
+\sub{Antaganden}(1) för varje $X$ finns en slumpvariabel $Y$ med ändligt medelvärde och varians; (2) oberoende observationer; (3) linjäritet: $\mu_{Y|X}$ linjär i parametrarna; (4) lika varians $\sigma^2_{Y|X}\equiv\sigma^2$ (homoskedasticitet); (5) $Y|X$ normalfördelad.
+\obs Inget antagande om att $Y$ självt är normalfördelat – kontrollera \emph{residualerna}. Kontrollera antagandena \emph{innan} test/intervall tolkas.
+
+\sub{Kontroll}(✓ = uppfyllt, ✗ = ej uppfyllt)
+\begin{itemize}
+\item \textbf{Linjäritet} – $e$ mot $\hat y$ (och mot varje $X_j$). ✓ slumpmässig svärm kring 0 utan mönster. ✗ krökt/U-format mönster (även krökt QQ) ⇒ lägg till $X^2$, interaktion, saknad variabel eller transformera.
+\item \textbf{Lika varians} – $e$ mot $\hat y$. ✓ jämnbrett band: två parallella linjer längs min/max ramar in punkterna. ✗ tratt/kon (spridningen ökar/minskar med $\hat y$) ⇒ transformera $Y$ ($\ln Y$, $\sqrt Y$).
+\item \textbf{Normalfördelning} – histogram och QQ-plot av residualerna. ✓ symmetrisk klockform kring 0; punkterna följer linjen. ✗ skev, flera toppar (saknad grupperingsvariabel), S-form/tunga svansar, extremvärden.
+\item \textbf{Oberoende} – $e$ mot observationsordning (linjediagram) + hur data samlats in. ✓ inget mönster (”slump”). ✗ trender/vågor: tidsserier, upprepade mätningar på samma enhet, familjer, närliggande platser.
+\end{itemize}
+Litet $n$ (t.ex.\ 6): svårt att bedöma – skriv det. \emph{Formulering:} ”Residualerna ser approximativt normalfördelade ut: histogrammet är symmetriskt och klockformat kring 0 och punkterna i QQ-diagrammet följer linjen. Residualerna mot anpassade värden bildar ett jämnbrett band utan mönster ⇒ linjäritet och lika varians verkar uppfyllda.”
+
+\begin{figrad}
+\begin{tikzpicture}[x=\figunit,y=\figunit]
+\pgfmathsetseed{11}
+\begin{scope}
+  \miniram{OK}\draw[gray] (0,0)--(1.6,0);
+  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.33*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=1.72\figunit]
+  \miniram{Tratt: ej lika varians}\draw[gray] (0,0)--(1.6,0);
+  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{(0.03+0.3*\xx)*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=3.44\figunit]
+  \miniram{Krökt: ej linjärt}\draw[gray] (0,0)--(1.6,0);
+  \foreach \i in {1,...,36}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.75*((\xx-0.8)*(\xx-0.8)-0.2)+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=5.16\figunit]
+  \miniram{QQ: OK}\draw[gray] (0.15,-0.42)--(1.45,0.42);
+  \foreach \u in {-1,-0.9,...,1.01}{\pgfmathsetmacro\v{\u+0.07*rand}\fill[hd] (0.8+0.65*\u,0.42*\v) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=6.88\figunit]
+  \miniram{QQ: S-form/krökt}\draw[gray] (0.15,-0.32)--(1.45,0.32);
+  \foreach \u in {-1,-0.9,...,1.01}{\pgfmathsetmacro\v{\u+0.55*\u*\u*\u}\fill[hd] (0.8+0.65*\u,0.31*\v) circle (0.55pt);}
+\end{scope}
+\end{tikzpicture}
+\\[1pt]
+\begin{tikzpicture}[x=\figunit,y=\figunit]
+\pgfmathsetseed{7}
+\begin{scope}
+  \miniram{Två band: saknad\\grupp/indikator}\draw[gray] (0,0)--(1.6,0);
+  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.22+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{-0.22+0.07*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=1.72\figunit]
+  \miniram{Kors/solfjäder:\\saknad interaktion}\draw[gray] (0,0)--(1.6,0);
+  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{0.45*(\xx-0.8)+0.05*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+  \foreach \i in {1,...,18}{\pgfmathsetmacro\xx{0.1+1.4*rnd}\pgfmathsetmacro\yy{-0.45*(\xx-0.8)+0.05*rand}\fill[hd] (\xx,\yy) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=3.44\figunit]
+  \miniram{QQ: båda ändar över\\linjen = högerskev}\draw[gray] (0.15,-0.36)--(1.45,0.36);
+  \foreach \u in {-1,-0.9,...,1.01}{\fill[hd] (0.8+0.65*\u,{0.33*\u+0.17*(\u*\u-0.33)}) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=5.16\figunit]
+  \miniram{Histogram: skevt\\(transformera $Y$)}
+  \foreach \h [count=\i] in {0.30,0.75,0.55,0.32,0.18,0.10,0.05}{\filldraw[fill=hd!55,draw=hd] ({0.15+0.185*(\i-1)},-0.42) rectangle ++(0.185,\h);}
+\end{scope}
+\begin{scope}[xshift=6.88\figunit]
+  \miniram{Histogram: två toppar\\(grupper)}
+  \foreach \h [count=\i] in {0.12,0.42,0.62,0.30,0.16,0.40,0.66,0.36,0.10}{\filldraw[fill=hd!55,draw=hd] ({0.125+0.15*(\i-1)},-0.42) rectangle ++(0.15,\h);}
+\end{scope}
+\end{tikzpicture}
+\\[1pt]
+\begin{tikzpicture}[x=\figunit,y=\figunit]
+\begin{scope}
+  \miniram{Oberoende OK:\\inget mönster mot $i$}\draw[gray] (0,0)--(1.6,0);
+  \draw[hd!45] plot coordinates {(0.10,0.18) (0.20,-0.22) (0.30,0.05) (0.40,0.30) (0.50,-0.10) (0.60,-0.31) (0.70,0.12) (0.80,-0.04) (0.90,0.26) (1.00,-0.20) (1.10,0.08) (1.20,-0.27) (1.30,0.21) (1.40,-0.06) (1.50,0.14)};
+  \foreach \x/\y in {0.10/0.18,0.20/-0.22,0.30/0.05,0.40/0.30,0.50/-0.10,0.60/-0.31,0.70/0.12,0.80/-0.04,0.90/0.26,1.00/-0.20,1.10/0.08,1.20/-0.27,1.30/0.21,1.40/-0.06,1.50/0.14}{\fill[hd] (\x,\y) circle (0.55pt);}
+\end{scope}
+\begin{scope}[xshift=1.72\figunit]
+  \miniram{Ej oberoende: vågor/\\trend (grannar lika)}\draw[gray] (0,0)--(1.6,0);
+  \draw[hd!45] plot[domain=0.1:1.5,samples=15] (\x,{0.3*sin(260*\x)});
+  \foreach \x in {0.1,0.2,...,1.51}{\fill[hd] (\x,{0.3*sin(260*\x)}) circle (0.55pt);}
+\end{scope}
+\node[font=\fontsize{5}{6}\selectfont\sffamily,text width=4.7\figunit,align=left,anchor=west] at (3.44,0.05)
+  {\textbf{Oberoende} kontrolleras med $e$ mot observationsordning (index $i$, punkterna förbundna) och med hur data samlats in. Övriga skisser ovan: $e$ mot $\hat y$ (linjäritet, lika varians), QQ-plot och histogram (normalfördelning).};
+\end{tikzpicture}
+\end{figrad}
 
 % ======================================================================
-\sect[cGrund]{Teori: minsta kvadratskattningarnas egenskaper}{sec:teori}
-\textbf{Normalekvationer} ($\partial\SSE/\partial b_0=\partial\SSE/\partial b_1=0$): $nb_0+b_1\sum x_i=\sum y_i$ och $b_0\sum x_i+b_1\sum x_i^2=\sum x_iy_i$; i matrisform $\X'\X\bbh=\X'\Y$.
-\textbf{Residualerna:} $\sum e_i=0$, $\sum x_ie_i=0$, $\sum\hat y_ie_i=0$, medelvärdet av $\hat y_i$ är $\bar y$.
-\textbf{Väntevärdesriktiga:} $E(b_j)=\beta_j$, $E(\MSE)=\sigma^2$. Gauss–Markov: OLS har minst varians bland linjära väntevärdesriktiga skattningar (BLUE) under oberoende, $E(E_i)=0$ och lika varians; normalfördelningen behövs för $t$-/$F$-test och intervall.
-\textbf{Enkel regression:} $\mathrm{Var}(b_1)=\frac{\sigma^2}{S_{xx}}$, $\mathrm{Var}(b_0)=\sigma^2\bigl(\frac1n+\frac{\bar x^2}{S_{xx}}\bigr)$, $\mathrm{Cov}(b_0,b_1)=-\frac{\bar x\,\sigma^2}{S_{xx}}$. Större spridning i $x$ (större $S_{xx}$) ⇒ säkrare $b_1$.
-\textbf{Multipel korrelation:} $R=\mathrm{corr}(Y,\hat Y)$ och $R^2$ är dess kvadrat.
+\sect[cDiag]{Studentiserade residualer på $\alpha$\,\% – ex.\ 2026-10-23, uppg.\ 1c}{sec:stud}
+(1) $\hat y_i$, $e_i$, $\SSE$ och $s=\sqrt{\MSE}=\sqrt{\SSE/(n-2)}$. (2) $h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$ för \emph{varje} observation, inte ett gemensamt $h$ (kontroll: $\sum h_i=p=2$). (3) $r_i=\dfrac{e_i}{s\sqrt{1-h_i}}$. (4) Kritiskt värde, tvåsidigt eftersom en residual kan avvika åt båda hållen: $\pm t_{n-k-1;\,1-\alpha/2}$ (så gör lösningsförslaget). (5) Avvikande om $|r_i|>t_{n-k-1;\,1-\alpha/2}$. (6) Slutsats i ord.\\[1pt]
+{\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}*{9}{r}@{}}
+$i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\hline
+$e_i$ & 4.34 & 0.34 & 6.98 & $-$4.10 & $-$12.78 & 6.07 & $-$7.59 & 3.15 & 3.60\\
+$h_i$ & 0.12 & 0.12 & 0.37 & 0.16 & 0.11 & 0.71 & 0.13 & 0.11 & 0.17\\
+$r_i$ & 0.64 & 0.05 & 1.22 & $-$0.62 & $\mathbf{-1.88}$ & 1.56 & $-$1.12 & 0.46 & 0.55
+\end{tabular*}}\\[1pt]
+\ex $n=9$, $s=7.224$, $\alpha=0.10$ ⇒ $\pm t_{7;0.95}=\pm1.895$. Störst är obs.\ 5: $|r_5|=1.88<1.895$ ⇒ ingen studentiserad residual är signifikant avvikande på 10\,\%. (Lösningsförslaget räknar med avrundade $e_i$ och får $r_5=-1.864$, samma slutsats.) Obs.\ 6 har hög hävstång: $h_6=0.71>2p/n=0.44$.
+
+% ======================================================================
+\sect[cGrund]{Läsa QQ-plot och residualmönster}{sec:monster}
+\begin{itemize}
+\item \textbf{QQ-plot} (observerade mot teoretiska kvantiler): längs linjen ⇒ normalfördelat. Båda ändarna \emph{över} linjen (konvex) ⇒ högerskev; båda \emph{under} (konkav) ⇒ vänsterskev; vänster ände under och höger över (S-form) ⇒ tunga svansar/extremvärden; tvärtom ⇒ lätta svansar; hopp/trappsteg ⇒ grupper. Krökt mönster kan också spegla icke-linjäritet (kurssidan).
+\item \textbf{$e$ mot $\hat y$:} två eller flera band ⇒ saknad kategorisk variabel (mod\_2 i tenta 2025-10-23); kors-/solfjädersmönster ⇒ saknad interaktion; enstaka punkt långt från 0 ⇒ möjligt extremvärde (kontrollera standardiserad/jackknife-residual); punkter långt ut i $\hat y$-led (även med liten $e$) ⇒ möjlig hög leverage – kontrollera $h$, Cook (§\ref{sec:infl}).
+\end{itemize}
 
 % ======================================================================
 \sect[cInfer]{Hypotesprövning – skriv ut alla steg}{sec:test}
@@ -403,26 +383,9 @@ $s_{\hat y_0}=1360.011\sqrt{\tfrac16+\tfrac{(150-159)^2}{6710}}=574.978$;\quad $
 $p$-värde $=P(\text{minst lika extrem testvariabel}\mid H_0\text{ sann})$ – \emph{inte} $P(H_0\text{ sann})$. Tvåsidigt $p=2P(T>|t|)$; R ger tvåsidigt $p$ ⇒ ensidigt $p/2$ om $b_j$ har tecknet i $H_a$. Typ I-fel: förkasta sann $H_0$ (risk $\alpha$); typ II-fel: behålla falsk $H_0$. $0\notin$ 95\,\%-KI ⇔ förkasta $H_0{:}\ \beta_j=0$ på 5\,\% (tvåsidigt). \enk{hur ovanligt vårt resultat vore om $H_0$ vore sann. Litet $p$ ($<\alpha$) ⇒ resultatet passar dåligt med $H_0$ ⇒ förkasta.} \enk{”positiv effekt” ⇒ $H_a{:}\ \beta_1>0$ ⇒ hela $\alpha$ i högra svansen ⇒ $t_{df;1-\alpha}$ (inte $1-\alpha/2$).}
 
 % ======================================================================
-\sect[cGrund]{Tolkningsmallar}{sec:tolk}
-\begin{itemize}
-\item \textbf{Kvantitativ $b_j$:} ”När $X_j$ ökar med en enhet förändras $Y$ i genomsnitt med $b_j$ enheter, givet att övriga variabler hålls konstanta.”
-\item \textbf{Indikator $b_j$:} ”Kategori A har i genomsnitt $b_j$ enheter högre (lägre) $Y$ än referenskategorin, givet …” – \emph{inte} ”ökar med en enhet”.
-\item \textbf{Intercept $b_0$:} förväntat $Y$ då alla $X=0$; tolka bara om $X=0$ finns i datas värdemängd. Behålls alltid i modellen.
-\item \textbf{$R^2$:} ”$100R^2$\,\% av variationen i $Y$ förklaras av modellen.”
-\item \textbf{KI för $\beta_j$:} ”Med 95\,\% konfidens täcker intervallet den sanna genomsnittliga förändringen i $Y$ när $X_j$ ökar en enhet, givet att övriga variabler hålls konstanta.”
-\item \textbf{$\ln Y$ som respons:} $X_j$ ökar en enhet ⇒ $Y$ ändras ca $100(e^{b_j}-1)$\,\% ($\approx100\,b_j$\,\% om $|b_j|$ litet).
-\item \textbf{Interaktion/polynom:} effekten av $X$ beror på annan variabel resp.\ på $X$ – summera alla termer som innehåller $X$ (§\ref{sec:inter}, §\ref{sec:poly}).
-\end{itemize}
-
-% ======================================================================
-\sect[cGrund]{Multipel regression i matrisform}{sec:matris}
-$\Y=\X\bb+\mathbf E$; designmatrisen $\X$ ($n\times p$): första kolumnen ettor (intercept), sedan en kolumn per förklarande variabel (varje indikator räknas).
-\[\bbh=(\X'\X)^{-1}\X'\Y,\qquad \hat{\Y}=\X\bbh=\mathbf H\Y,\qquad \mathbf H=\X(\X'\X)^{-1}\X'\]
-$\mathbf e=\Y-\hat\Y=(\mathbf I-\mathbf H)\Y$;\; $\SSE=\mathbf e'\mathbf e=(\Y-\X\bbh)'(\Y-\X\bbh)=\Y'\Y-\bbh'\X'\Y$\\
-$\SSY=\Y'\Y-\tfrac1n\Y'\mathbf J\Y$ ($\mathbf J$ = $n\times n$ ettor);\; $\SSR=\bbh'\X'\Y-\tfrac1n\Y'\mathbf J\Y$\\
-$\mathrm{Var}(\bbh)=\sigma^2(\X'\X)^{-1}$, skattas med $s^2(\bbh)=\MSE\,(\X'\X)^{-1}$:\\
-$s_{b_j}$ = roten ur diagonalelement $j$; kovarianserna står utanför diagonalen.\\
-\textbf{Enkel regression:} $\X'\X=\left[\begin{smallmatrix}n&\sum x\\ \sum x&\sum x^2\end{smallmatrix}\right]$, $\X'\Y=\left[\begin{smallmatrix}\sum y\\ \sum xy\end{smallmatrix}\right]$, $(\X'\X)^{-1}=\frac{1}{nS_{xx}}\left[\begin{smallmatrix}\sum x^2&-\sum x\\ -\sum x&n\end{smallmatrix}\right]$.
+\sect[cInfer]{$t$-test och KI för en parameter}{sec:t}
+$H_0{:}\ \beta_j=0$: $t=b_j/s_{b_j}\sim t_{n-k-1}$;\quad KI: $b_j\pm t_{n-k-1;1-\alpha/2}\,s_{b_j}$.
+Testar om $X_j$ bidrar \emph{givet att övriga variabler finns i modellen}. Tas en icke-signifikant variabel bort ⇒ anpassa om (alla $b$ och $s_b$ ändras) och analysera på nytt. Inte för kvalitativ variabel med flera nivåer (→ partiellt $F$).
 
 % ======================================================================
 \sect[cInfer]{ANOVA-tabell och R-utskrifter}{sec:anova}
@@ -450,21 +413,67 @@ $H_0{:}\ \beta_1=\beta_2=\dots=\beta_k=0$ mot $H_a{:}$ minst ett $\beta_j\neq0$.
 Förkastas $H_0$: minst en variabel har samband med $Y$ – modellen är bättre än att bara använda $\bar y$ (säger inte \emph{vilka}). Ej signifikant ⇒ ingen idé att tolka vidare. \enk{förklarar modellen mer än slumpen skulle göra? Förklarad variation per $df$ delat med oförklarad per $df$.}
 
 % ======================================================================
-\sect[cInfer]{Partiellt $F$-test – grupp av $s$ parametrar}{sec:partF}
-$H_0{:}$ de $s$ testade $\beta$ $=0$ (t.ex.\ $\beta_3=\beta_4=\beta_5=0$) mot $H_a{:}$ minst ett $\neq0$. Komplett modell (F, $k$ variabler) och reducerad modell (R, utan de $s$ termerna, dvs.\ $H_0$ sann):
-\[F=\frac{(\SSE_R-\SSE_F)/s}{\SSE_F/(n-k-1)}=\frac{(\SSR_F-\SSR_R)/s}{\MSE_F}=\frac{(R^2_F-R^2_R)/s}{(1-R^2_F)/(n-k-1)}\sim F_{s,\,n-k-1}\]
-$s=df_{E,R}-df_{E,F}$; nämnarens $df$ = residual-$df$ i den \emph{kompletta} modellen. \enk{blir modellen märkbart sämre (större SSE) utan just de här termerna? Nej ⇒ ta bort dem, ja ⇒ behåll.}\\
-\textbf{Sekventiellt:} $\SSq(X^*|X_1,\dots,X_k)=\SSE_{X_1..X_k}-\SSE_{X_1..X_k,X^*}=\SSR_{X_1..X_k,X^*}-\SSR_{X_1..X_k}\ge0$. Täljaren $=\SSq(\text{testade}\mid\text{övriga})$ = summan av de testade variablernas rader om de står \emph{sist} i ANOVA-tabellen. Flera variabler ⇒ använd inte radernas $p$-värden.
-$\SSR=\SSq(X_1)+\SSq(X_2|X_1)+\SSq(X_3|X_1,X_2)+\dots$ (inte $\SSq(X_1)+\SSq(X_2)+\dots$ om $X$:en är korrelerade).\\
-\textbf{Används för:} kvalitativ variabel (alla $c-1$ indikatorer), interaktions-/polynomtermer, ”kan modell A reduceras till den nästlade modellen B?”. En enda variabel sist: partiellt $F=t^2$.\\
-\textbf{Specifika värden}, t.ex.\ $H_0{:}\ \beta_2=4,\ \beta_5=-2$: reducerad modell $Y^*=Y-4X_2+2X_5=\beta_0+\beta_1X_1+\beta_3X_3+\beta_4X_4+E$.\\
-\ex (2024-10-25) Modell 3 ($\SSE=83.5003$, $df=100$) mot modell 2 ($\SSE=97.4415$, $df=108$): $s=8$, $F=\frac{(97.4415-83.5003)/8}{0.8350}=2.087>F_{8,100;0.95}=2.03$ ⇒ förkasta $H_0$: kan \emph{inte} reduceras ($p=0.044$).\\
-\ex (2025-02-28) $s=6$: $F=\frac{(38\,803.465-38\,136.618)/6}{90.586}=1.227<F_{6,421;0.95}=2.12$ ⇒ förkasta inte $H_0$: reducera till modell 2 ($p=0.29$).
+\sect[cGrund]{Vilket verktyg? – fråga → metod → jämför med}{sec:verktyg}
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.28\linewidth-4\tabcolsep\relax}@{}}
+\emph{Frågan säger} & \emph{Använd} & \emph{Jämför med / gräns}\\\hline
+”har $X_j$ en effekt?” (en kvantitativ variabel); ”positiv/negativ effekt” ⇒ ensidigt & $t=b_j/s_{b_j}$ (§\ref{sec:t}) & $t_{n-p;\,1-\alpha/2}$; ensidigt $t_{n-p;\,1-\alpha}$\\
+”testa modellen” / ”är modellen signifikant?” & $F=\MSR/\MSE$ (§\ref{sec:F}) & $F_{k,\,n-p;\,1-\alpha}$\\
+”kan A reduceras till B?”, kvalitativ variabel ($c$ nivåer), ”behövs interaktion/polynom?” & partiellt $F$ (§\ref{sec:partF}) & $F_{s,\,n-p_F;\,1-\alpha}$\\
+”konfidensintervall”, ”genomsnittlig” – KI även om ”en villa” nämns (frågans intervalltyp avgör) & \textbf{KI} $\hat y_0\pm t\,s_{\hat y_0}$ (§\ref{sec:slr}, §\ref{sec:pred}) & –\\
+”prediktionsintervall”, ”ny/enskild observation” – PI även om ”förväntad” står (2025-12-08 f) & \textbf{PI} $\hat y_0\pm t\sqrt{\MSE+s^2_{\hat y_0}}$ & –\\
+”flera parametrar/intervall samtidigt” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{Bonferroni $B$, Working–Hotelling $W$, Scheffé $S$ (§\ref{sec:simultan}) – välj minsta multiplikatorn}\\
+”avvikande i $x$-led / i $y$-led / inflytelserik?” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$h_i>2p/n$; jackknife $|r_{(-i)}|>2$–$3$; $|\text{DFFITS}|>1$ el.\ $2\sqrt{p/n}$; Cook $>1$ el.\ A.10-värde$/(n-p)$ (§\ref{sec:infl})}\\
+”multikollinearitet?” & korrelationsmatris, VIF (§\ref{sec:vif}) & $|r|>0.9$; VIF $>10$; medel-VIF $>5$\\
+”bästa modell (olika storlek)?” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$R^2_a$ (hög), $C_p\approx p$, AIC (låg), MSPR (låg) (§\ref{sec:val})}\\
+”förklaringsgrad ur ANOVA-tabell” & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}{$R^2=1-\SSE/\SSY$, $\SSY$ = summan av \textbf{alla} SS-rader (§\ref{sec:anova})}
+\end{tabular}}
 
 % ======================================================================
-\sect[cInfer]{$t$-test och KI för en parameter}{sec:t}
-$H_0{:}\ \beta_j=0$: $t=b_j/s_{b_j}\sim t_{n-k-1}$;\quad KI: $b_j\pm t_{n-k-1;1-\alpha/2}\,s_{b_j}$.
-Testar om $X_j$ bidrar \emph{givet att övriga variabler finns i modellen}. Tas en icke-signifikant variabel bort ⇒ anpassa om (alla $b$ och $s_b$ ändras) och analysera på nytt. Inte för kvalitativ variabel med flera nivåer (→ partiellt $F$).
+\sect[cGrund]{Tolkningsmallar}{sec:tolk}
+\begin{itemize}
+\item \textbf{Kvantitativ $b_j$:} ”När $X_j$ ökar med en enhet förändras $Y$ i genomsnitt med $b_j$ enheter, givet att övriga variabler hålls konstanta.”
+\item \textbf{Indikator $b_j$:} ”Kategori A har i genomsnitt $b_j$ enheter högre (lägre) $Y$ än referenskategorin, givet …” – \emph{inte} ”ökar med en enhet”.
+\item \textbf{Intercept $b_0$:} förväntat $Y$ då alla $X=0$; tolka bara om $X=0$ finns i datas värdemängd. Behålls alltid i modellen.
+\item \textbf{$R^2$:} ”$100R^2$\,\% av variationen i $Y$ förklaras av modellen.”
+\item \textbf{KI för $\beta_j$:} ”Med 95\,\% konfidens täcker intervallet den sanna genomsnittliga förändringen i $Y$ när $X_j$ ökar en enhet, givet att övriga variabler hålls konstanta.”
+\item \textbf{$\ln Y$ som respons:} $X_j$ ökar en enhet ⇒ $Y$ ändras ca $100(e^{b_j}-1)$\,\% ($\approx100\,b_j$\,\% om $|b_j|$ litet).
+\item \textbf{Interaktion/polynom:} effekten av $X$ beror på annan variabel resp.\ på $X$ – summera alla termer som innehåller $X$ (§\ref{sec:inter}, §\ref{sec:poly}).
+\end{itemize}
+
+% ======================================================================
+\sect[cRakna]{Genomräknat exempel – tenta 2025-10-23, uppg.\ 1 ($n=6$)}{sec:ex}
+$x$ = boendeyta (m$^2$), $y$ = elkostnad (kr/år).\\
+{\footnotesize
+\begin{tabular}{@{}l|rrrrrr|l@{}}
+$i$ & 1 & 2 & 3 & 4 & 5 & 6 & \\\hline
+$x$ & 207 & 168 & 165 & 99 & 176 & 139 & $\sum=954$\\
+$y$ & 23546 & 20149 & 18971 & 12948 & 21532 & 14190 & $\sum=111\,336$\\
+$\hat y$ & 23783.3 & 19536.1 & 19209.4 & 12021.8 & 20407.4 & 16377.9 & \\
+$e$ & $-237.3$ & 612.9 & $-238.4$ & 926.2 & 1124.6 & $-2187.9$ & $\sum=0$\\
+$h_i$ & 0.51 & 0.18 & 0.17 & \textbf{0.70} & 0.21 & 0.23 & $\sum=p=2$
+\end{tabular}}\\[1pt]
+$\sum x^2=158\,396$, $\sum y^2=2\,152\,928\,986$, $\sum xy=18\,433\,163$, $\bar x=159$, $\bar y=18\,556$.\\
+$S_{xx}=158\,396-954^2/6=6710$;\; $S_{yy}=86\,978\,170$;\; $S_{xy}=18\,433\,163-954\cdot111\,336/6=730\,739$.\\
+\textbf{a)} Spridningsdiagram boendeyta ($x$) mot elkostnad ($y$): starkt, positivt, linjärt samband.\\
+\textbf{b)} $b_1=730\,739/6710=108.903$;\; $b_0=18\,556-108.90298\cdot159=1240.426$\\
+⇒ $\hat y=1240.426+108.903\,x$. \emph{Tolkning:} varje extra m$^2$ ger i genomsnitt ca 109 kr/år högre elkostnad. $b_0$ tolkas ej ($x=0$ ligger utanför data).
+$\SSR=b_1S_{xy}=79\,579\,655$, $\SSE=7\,398\,515$, $\MSE=\SSE/4=1\,849\,629$, $s=1360.0$, $R^2=0.915$ ($r=0.957$): 91.5\,\% av variationen i elkostnad förklaras av boendeytan.\\
+\textbf{c)} Antagandena och hur de kontrolleras: §\ref{sec:modell}.\\
+\textbf{d)} $e$ mot $\hat y$: inget tydligt mönster, men $n=6$ gör bedömningen osäker. QQ-plot: normalkvantilerna $\pm0.21,\pm0.67,\pm1.38$ (tabell §\ref{sec:tab}) mot sorterade $e$. Obs.\ 6 ($e=-2188$, $e/s=-1.61$, jackknife $-3.9$) avviker; $|\text{DFFITS}|=2.12>1$ (eget värde), Cook $0.49<1$. Obs.\ 4 ($x=99$): $h=0.70>2p/n=0.67$, DFFITS $2.13>1$, Cook $1.85>1$ ⇒ inflytelserik. \emph{Slutsats:} linjäritet/lika varians: inget mönster, osäkert ($n=6$); normalfördelning: QQ ≈ linjen utom obs.\ 6; oberoende: rimligt (slumpmässigt urval).\\
+\sub{§\ref{sec:ex} forts.}\textbf{e)} $H_0{:}\ \beta_1\le0$ (=0) mot $H_a{:}\ \beta_1>0$, $\alpha=0.10$. $s_{b_1}=1360.0/\sqrt{6710}=16.603$; $t=108.903/16.603=6.559>t_{4;0.90}=1.533$ ⇒ förkasta $H_0$: boendeyta har en positiv effekt på elkostnaden ($p\approx0.0014$).\\
+\textbf{f)} {\footnotesize
+\begin{tabular}[t]{@{}lrrrr@{}}
+Källa & $df$ & SS & MS & $F$\\\hline
+Regression & 1 & 79\,579\,655 & 79\,579\,655 & 43.025\\
+Residual & 4 & 7\,398\,515 & 1\,849\,629 & \\
+Total & 5 & 86\,978\,170 & &
+\end{tabular}}\\[1pt]
+$H_0{:}\ \beta_1=0$ mot $H_a{:}\ \beta_1\neq0$; $F=43.025>F_{1,4;0.95}=7.71$ ⇒ förkasta $H_0$: modellen är signifikant ($F=t^2=6.559^2$).\\
+\textbf{g)} $x_0=150$: \ $\hat y_0=1240.426+108.90298\cdot150=17\,575.873$\\
+$s_{\hat y_0}=1360.011\sqrt{\tfrac16+\tfrac{(150-159)^2}{6710}}=574.978$;\quad $t_{4;0.975}=2.776445$\\
+95\,\% KI: $17\,575.873\pm2.776445\cdot574.978=[15\,979.479;\ 19\,172.267]$ kr/år (PI för en enskild villa: $[13\,476.287;\ 21\,675.460]$). \emph{Med 95\,\% konfidens täcker intervallet den genomsnittliga elkostnaden för villor på 150 m$^2$.}\par
+{\footnotesize\textbf{Kontrollera din räknarteknik} (tidigare tentor): 2025-12-08 uppg.\ 1 ($n=8$, Temp $x$ → Ozone $y$): $\sum x=645$, $\sum y=359$, $\sum x^2=52\,377$, $\sum y^2=24\,371$, $\sum xy=30\,273$ ⇒ $S_{xx}=373.875$, $S_{xy}=1328.625$, $b_1=3.554$, $b_0=-241.639$; 90\,\% KI för $\beta_1$ $[1.113;\ 5.994]$; $F=8.004>F_{1,6;0.95}=5.99$; 80\,\% PI vid $x_0=85$: $\hat y_0=60.422$, $[22.498;\ 98.347]$. 2026-01-23 uppg.\ 1 ($n=10$, Examination → Fertility): $\sum x=167$, $\sum y=725$, $\sum x^2=3219$, $\sum y^2=53\,761$, $\sum xy=11\,585$ ⇒ $S_{xx}=430.1$, $S_{xy}=-522.5$, $b_1=-1.215$, $b_0=92.788$; 95\,\% KI för $\beta_1$ $[-2.148;\ -0.281]$; $F=9.008>F_{1,8;0.95}=5.32$; 90\,\% KI vid $x_0=50$ (extrapolering): $\hat y_0=32.046$, $[6.500;\ 57.592]$. 2024-10-25 uppg.\ 2 ($n=11$, maskiner $x$, minuter $y$): $\sum x=43$, $\sum y=1184$, $\sum x^2=201$, $\sum y^2=147\,552$, $\sum xy=5438$ ⇒ $S_{xx}=32.9091$, $S_{xy}=809.6364$, $b_1=24.602$, $b_0=11.464$, $\hat y(4)=109.873$, $\SSE=191.7017$, $s^2=\SSE/9=21.300$. 2025-02-28 uppg.\ 3 ($n=12$, näbblängd $x$ → näbbredd $y$): $\sum x=573.3$, $\sum y=197.8$, $\sum x^2=27\,468.73$, $\sum y^2=3290.76$, $\sum xy=9466.36$ ⇒ $S_{xx}=79.3225$, $S_{xy}=16.465$, $b_1=0.208$, $b_0=6.567$.\par}
 
 % ======================================================================
 \sect[cInfer]{Prediktion i multipel regression}{sec:pred}
@@ -476,11 +485,35 @@ Prediktera bara inom definitionsmängden (observerade $X$-värden) – kontrolle
 \sect[cInfer]{Simultan inferens (familjekonfidens)}{sec:simultan}
 $g$ oberoende test på nivå $\alpha$: $P(\ge1\text{ typ I-fel})=1-(1-\alpha)^g$ (t.ex.\ $g=20$: $0.64$).
 \begin{itemize}
-\item \textbf{Bonferroni:} $\alpha/g$ per test/intervall, $B=t_{n-p;\,1-\alpha/(2g)}$: $b_j\pm B\,s_{b_j}$;\; $\hat y_0\pm B\,s_{\hat y_0}$ (KI);\; $\hat y_0\pm B\,s_{\text{pred}}$ (PI). Bra när $g$ är litet; bredare ju större $g$. \enk{fler intervall ⇒ större risk att något blir fel ⇒ dela $\alpha$ mellan dem så att alla gäller samtidigt.}
+\item \textbf{Bonferroni:} $\alpha/g$ per test/intervall, $B=t_{n-p;\,1-\alpha/(2g)}$: $b_j\pm B\,s_{b_j}$;\; $\hat y_0\pm B\,s_{\hat y_0}$ (KI);\; $\hat y_0\pm B\,s_{\text{pred}}$ (PI). Bra när $g$ är litet; bredare ju större $g$.
 \item \textbf{Working–Hotelling} (konfidensband för hela linjen, godtyckligt många $\mathbf x_0$): $\hat y_0\pm W\,s_{\hat y_0}$, $W^2=p\,F_{p,\,n-p;\,1-\alpha}$ (kurssidan skriver $2F$ – samma bara för enkel regression, $p=2$). Beror inte på $g$.
 \item \textbf{Scheffé} ($g$ prediktionsintervall): $\hat y_0\pm S\,s_{\text{pred}}$, $S^2=g\,F_{g,\,n-p;\,1-\alpha}$ (kurssidan: $S=gF$, troligen tryckfel för $S^2$ – ange din formel), $s_{\text{pred}}=\sqrt{\MSE+s^2_{\hat y_0}}$.
 \end{itemize}
 Välj metoden med minst multiplikator ($B$ mot $W$, resp.\ $B$ mot $S$).
+
+\columnbreak% uppgift 2 börjar överst på sida 3
+% ======================================================================
+\sect[cTenta]{Uppgift 2 steg för steg (i–iv) – ex.\ tenta 2026-10-23}{sec:upp2}
+\textbf{i. Reflektera} – för \emph{varje} modell minst en fördel och en nackdel, med siffror: $R^2_a$ (högre är bättre; fler termer utan högre $R^2_a$ = nackdel); $t$-värden ($|t|>t_{df_E;0.975}\approx2$ ⇒ signifikant på 5\,\%; många icke-signifikanta = nackdel, men en huvudeffekt eller linjär term som ingår i en interaktion eller kvadrat behålls); residualplottar (jämnt band kring 0, QQ längs linjen, inget mönster mot index); uppbyggnad (antal termer, kvadratterm vid krökt samband, interaktion); korrelationsmatrisen (starkt $|r(X,Y)|$ = bra variabel; starkt $|r(X_i,X_j)|$ i samma modell = risk för multikollinearitet, §\ref{sec:vif}). Avsluta med vilka två modeller valet står mellan.\\
+\textbf{ii. Välj med partiellt $F$} (§\ref{sec:partF}): (1) hitta ett \emph{nästlat} par: alla termer i den mindre modellen finns i den större ($X$ och $X_C$ räknas som samma variabel – centrering ändrar inte SSE). (2) Lista \emph{alla} termer som bara finns i den större ⇒ $s$ = antalet ($A{*}B=A+B+A{:}B$; kontroll: $s=df_{E,R}-df_{E,F}$). (3) $H_0$: alla $s$ $\beta=0$; $H_a$: minst ett $\neq0$. (4) $F=\frac{(\SSE_R-\SSE_F)/s}{\SSE_F/df_{E,F}}$. (5) $F>F_{s,\,df_{E,F};\,1-\alpha}$ ⇒ förkasta $H_0$ ⇒ välj den större, annars den mindre (enklare). $F<0$ ⇒ räknefel: modellerna är inte nästlade eller ombytta.\\
+\ex Modell 3 ligger i modell 2. Termer som skiljer: D\_man, ÅlderC, Alkohol, D\_man:ÅlderC ⇒ $s=4=262-258$. $F=\frac{(3891-3839)/4}{3839/258}=\frac{13}{14.88}=0.874<F_{4,258;0.95}\approx2.41$ ⇒ förkasta inte $H_0$ ⇒ välj modell 3. (Tabellens Regression-$df$ är tryckfel, $k+1$ i stället för $k$ – använd Error-$df$.)\\
+\textbf{iii. Tolka} (§\ref{sec:tolk}): skriv modellen med siffror; varje koefficient med värde, enhet, ”i genomsnitt” och ”givet att övriga hålls konstanta”. Intercept: alla $X=0$, centrerade $X$ på sitt medelvärde, dummy i referensgruppen. Interaktion $X{\cdot}D$: lutningen för $X$ är $b_X$ när $D=0$ och $b_X+b_{XD}$ när $D=1$. Centrerad kvadrat: lutningen vid $x$ är $b_1+2b_2(x-\bar x)$, så $b_1$ = lutningen vid medelvärdet; $b_2>0$ ⇒ U-form, $b_2<0$ ⇒ $\cap$-form.\\
+\ex $\widehat{\text{Dep}}=22.553-0.0742\,\text{Akt}+0.0310\,\text{SömnC}+1.5503\,\text{SömnC}^2+1.5548\,\text{Skärm}$. Aktivitet: 1 minut mer per vecka ⇒ depressionen i genomsnitt $0.074$ lägre, givet övriga konstanta. Sömn: U-format med botten vid ca 7 h (nära medelvärdet 6.987) ⇒ både mindre och mer sömn än genomsnittet ger högre förväntad depression. $R^2_a=0.866$.\\
+\textbf{iv. Prediktion:} bara variablerna i den valda modellen; centrera med medelvärdet (Mean) ur summary-tabellen, $x_C=x-\bar x$, och kvadrera \emph{efter} centreringen; dummy 0/1 enligt texten; interaktion = produkten.\\
+\ex Sömn 9 h: SömnC $=9-6.987=2.013$, SömnC$^2=4.052$; $22.553-0.074165\cdot135+0.031049\cdot2.013+1.55034\cdot4.052+1.554821\cdot3=23.55$. (”En man” och alkohol ingår inte i modell 3.)\\
+\ex Övriga tentor: 2025-12-08 modell 3 ligger i modell 4, $s=3$ (de tre kvadraterna), $F=\frac{(65\,071-49\,572)/3}{49\,572/146}=15.216>F_{3,146;0.95}\approx2.67$ ⇒ modell 4; prediktion med centrerade $x$ (och deras kvadrater): 19.906 – utan centrering fås orimliga 439.8; regn, vardag och juni ingår inte i modell 4. 2026-01-23 modell 4 ligger i modell 1, $s=2$ (Agriculture, Examination), $F=\frac{(2378-1982)/2}{1982/40}=3.996>F_{2,40;0.95}=3.23$ ⇒ förkasta $H_0$ ⇒ modell 1; protestantisk provins ⇒ båda dummyvariablerna $=0$: $\hat y=65.230$.
+
+% ======================================================================
+\sect[cInfer]{Partiellt $F$-test – grupp av $s$ parametrar}{sec:partF}
+$H_0{:}$ de $s$ testade $\beta$ $=0$ (t.ex.\ $\beta_3=\beta_4=\beta_5=0$) mot $H_a{:}$ minst ett $\neq0$. Komplett modell (F, $k$ variabler) och reducerad modell (R, utan de $s$ termerna, dvs.\ $H_0$ sann):
+\[F=\frac{(\SSE_R-\SSE_F)/s}{\SSE_F/(n-k-1)}=\frac{(\SSR_F-\SSR_R)/s}{\MSE_F}=\frac{(R^2_F-R^2_R)/s}{(1-R^2_F)/(n-k-1)}\sim F_{s,\,n-k-1}\]
+$s=df_{E,R}-df_{E,F}$; nämnarens $df$ = residual-$df$ i den \emph{kompletta} modellen. \enk{blir modellen märkbart sämre (större SSE) utan just de här termerna? Nej ⇒ ta bort dem, ja ⇒ behåll.}\\
+\textbf{Sekventiellt:} $\SSq(X^*|X_1,\dots,X_k)=\SSE_{X_1..X_k}-\SSE_{X_1..X_k,X^*}=\SSR_{X_1..X_k,X^*}-\SSR_{X_1..X_k}\ge0$. Täljaren $=\SSq(\text{testade}\mid\text{övriga})$ = summan av de testade variablernas rader om de står \emph{sist} i ANOVA-tabellen. Flera variabler ⇒ använd inte radernas $p$-värden.
+$\SSR=\SSq(X_1)+\SSq(X_2|X_1)+\SSq(X_3|X_1,X_2)+\dots$ (inte $\SSq(X_1)+\SSq(X_2)+\dots$ om $X$:en är korrelerade).\\
+\textbf{Används för:} kvalitativ variabel (alla $c-1$ indikatorer), interaktions-/polynomtermer, ”kan modell A reduceras till den nästlade modellen B?”. En enda variabel sist: partiellt $F=t^2$.\\
+\textbf{Specifika värden}, t.ex.\ $H_0{:}\ \beta_2=4,\ \beta_5=-2$: reducerad modell $Y^*=Y-4X_2+2X_5=\beta_0+\beta_1X_1+\beta_3X_3+\beta_4X_4+E$.\\
+\ex (2024-10-25) Modell 3 ($\SSE=83.5003$, $df=100$) mot modell 2 ($\SSE=97.4415$, $df=108$): $s=8$, $F=\frac{(97.4415-83.5003)/8}{0.8350}=2.087>F_{8,100;0.95}=2.03$ ⇒ förkasta $H_0$: kan \emph{inte} reduceras ($p=0.044$).\\
+\ex (2025-02-28) $s=6$: $F=\frac{(38\,803.465-38\,136.618)/6}{90.586}=1.227<F_{6,421;0.95}=2.12$ ⇒ förkasta inte $H_0$: reducera till modell 2 ($p=0.29$).
 
 % ======================================================================
 \sect[cInfer]{Förklaringsgrad}{sec:R2}
@@ -573,6 +606,62 @@ Effekten av $X$: $\mathrm d\hat y/\mathrm dx=b_1+2b_2x$ (beror på $x$); $b_2>0$
 \end{figrad}
 
 % ======================================================================
+\sect[cDiag]{Multikollinearitet}{sec:vif}
+Starka samband \emph{mellan} förklarande variabler. Följder: uppblåsta $s_{b_j}$ ⇒ icke-signifikanta $t$-test trots signifikant $F$; instabila skattningar, ”fel” tecken; $\SSq(X_2)\gg\SSq(X_2|X_1)$ (variablerna förklarar samma variation). Prediktioner och $R^2$ påverkas mindre.\\[1pt]
+$\mathrm{VIF}_j=\dfrac{1}{1-R_j^2}$, $R_j^2$ från regression av $X_j$ på övriga $X$ (\emph{utan} $Y$). VIF $=5$ ⇔ $R_j^2=0.8$; VIF $=10$ ⇔ $R_j^2=0.9$. \enk{hur många gånger större variansen för $b_j$ blir för att $X_j$ går att förutsäga ur de andra $X$ – två variabler berättar samma sak och modellen vet inte vem som ska få äran.}\\
+\textbf{Tumregler:} enskilt VIF $>10$ eller medel-VIF $>5$ ⇒ hög risk; enskilt VIF $>5$ = förhöjd risk. Parvis $|r|>0.9$ ⇒ överhängande risk (lösningsförslag). GVIF (kvalitativ variabel): $df=1$ ⇒ GVIF = VIF; annars jämför $\text{GVIF}^{1/(2df)}$ med $\sqrt5\approx2.24$ resp.\ $\sqrt{10}\approx3.16$.
+Polynom/interaktioner ger artificiellt höga VIF – centrera och bedöm grundvariablerna (beräkna GVIF per grundvariabel).\\
+\ex (2024-10-25) Antal bäddar (VIF 35.7), patienter/dag (37.8), sjuksköterskor (7.5) har $r=0.91$–$0.98$ sinsemellan ⇒ multikollinearitet; modell 2 saknar dem (låg risk), modell 1 har två kvar. Lösningen räknar även sjuksköterskor (VIF 7.5 $>5$); medel-VIF modell 3 = 9.4 $>5$.\\
+\textbf{Åtgärder:} ta bort en av de korrelerade variablerna, kombinera dem (kvot/index), centrera, samla mer data.
+
+% ======================================================================
+\sect[cBygg]{Utvärdera en modell – ”Är modellen bra och lämplig?”}{sec:utvardera}
+\textbf{Lämplig} = antagandena i §\ref{sec:modell} uppfyllda – skriv \emph{vad du ser} och \emph{vad det betyder}; extremvärden/inflytelserika observationer (DFFITS, Cook) – nämn dem och föreslå undersökning. \textbf{Bra} = högt $R^2$/$R^2_a$ (ange siffran), signifikant $F$-test, rimliga och signifikanta koefficienter, ingen allvarlig multikollinearitet, lagom komplex. Avsluta med en samlad bedömning + förbättringsförslag (transformera $Y$, lägg till variabel/interaktion, undersök extremvärden).\\
+\ex (2025-02-28, 1d) ”Förklaringsgraden är hög ($\approx0.91$) och modellen är signifikant enligt $F$-testet. Residualerna är ungefär normalfördelade (klockformat histogram, QQ-punkterna följer linjen) men det finns många extremvärden i båda riktningarna. Variansen ökar med större anpassade värden ⇒ lika varians är inte uppfyllt. Extremvärdena bör undersökas (DFFITS, Cook's distance) och en transformation av $Y$ övervägas.”
+
+% ======================================================================
+\sect[cBygg]{Välj modell – checklista och ex.\ 2025-10-23, uppg.\ 2}{sec:valj}
+(1) \textbf{Lämplighet:} residualdiagram (mönster, varians, normalitet, extremvärden). (2) \textbf{Anpassning mot komplexitet:} $R^2_a$, AIC, $C_p$, $s$ – välj den enklaste modell som förklarar i stort sett lika bra. (3) \textbf{Test:} $F$ för modellen, partiellt $F$ mellan nästlade modeller, $t$ för termerna. (4) \textbf{Multikollinearitet:} korrelationsmatris, VIF. (5) \textbf{Tolkningsbarhet} och hierarki. (6) \textbf{Prediktion} inom definitionsmängden.\\[1pt]
+{\small
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
+Modell & $k$ & $R^2_a$ & Bedömning\\\hline
+mod\_1 & 5 & 0.918 & 5 huvudeffekter: krökt $e$ mot $\hat y$ (saknar interaktion); Tomtyta–Boendeyta $r=0.93$; Takhöjd och Tomtyta ej signifikanta\\
+mod\_2 & 3 & 0.418 & utan Eluppvärmt: två grupper i $e$, S-formad QQ ⇒ viktig variabel saknas (Eluppvärmt, $r=0.74$ med $Y$)\\
+mod\_3 & 15 & 0.945 & alla interaktioner upp till 4:e ordningen: bra residualer men överanpassad och svårtolkad\\
+mod\_4 & 3 & 0.941 & Boendeyta × Eluppvärmt: slumpmässig svärm, rak QQ ⇒ \textbf{välj}
+\end{tabular}}\\[1pt]
+Partiellt $F$ (mod\_4 är nästlad i mod\_3): $F=\frac{(624\,728\,614-507\,449\,855)/12}{507\,449\,855/84}=1.62<F_{12,84;0.95}=1.87$ ⇒ extratermerna behövs inte. Modell-$F$ för mod\_4: $\frac{10\,260\,304\,836/3}{624\,728\,614/96}=525.6>F_{3,96;0.95}=2.70$. Interaktion $t=6.46>t_{96;0.975}=1.985$ ⇒ effekten av boendeyta är större för eluppvärmda (189.7 mot 113.5 kr/m$^2$); Eluppvärmt ($t=0.87$) behålls (hierarki). Prediktion (eluppvärmd, 200 m$^2$): $3604.88+113.54\cdot200+1857.10+76.15\cdot200=43\,399.980$ kr/år. Antal rum, takhöjd och tomtyta ingår inte i mod\_4 (tomtyta 1700 > max 1523 hade dessutom varit extrapolering).
+
+% ======================================================================
+\sect[cBygg]{Modellval och validering}{sec:val}
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
+Mått & Bäst\\\hline
+$R^2$ & högt – men ökar alltid (ej olika storlek)\\
+$R^2_a$ & högt\\
+$s=\sqrt{\MSE}$ & lågt\\
+Mallows $C_p=\dfrac{\SSE_p}{\MSE_{\text{full}}}-(n-2p)$ & $C_p\approx p$ och litet (fulla modellen har alltid $C_p=p$)\\
+$\mathrm{AIC}=n\ln(\SSE/n)+2(p+1)$ & lågt; straffar komplexitet (generaliserbarhet)\\
+$\mathrm{MSPR}=\frac1{n^*}\sum(y^*_i-\hat y^*_i)^2$ & lågt (valideringsdata); $\gg\MSE$ ⇒ överanpassad
+\end{tabular}}\\[1pt]
+($p$ = alla parametrar i delmodellen inkl.\ intercept och varje indikator; 2025-01: 9 var.\ men fulla modellens $C_p=16=p$.) \textbf{Intern} validering: mått på träningsdata ($R^2_a$, AIC, $C_p$). \textbf{Extern}: dela data slumpmässigt i träning ($\ge50$\,\%) och validering ($\ge10$\,\%) och jämför MSPR; testmängd ger väntevärdesriktig skattning för den slutliga modellen; korsvalidering: $m$ grupper turas om. Tidsserier: dela vid en tidpunkt. \enk{$C_p$ jämför delmodellens fel med fulla modellens; $C_p\gg p$ ⇒ viktig variabel saknas, $C_p\approx p$ ⇒ lagom.}
+\textbf{Underanpassning}: för enkel, missar samband. \textbf{Överanpassning}: för komplex, modellerar bruset, generaliserar dåligt.
+\begin{figrad}
+\begin{tikzpicture}[x=\figunit,y=\figunit,declare function={uu(\t)=(\t-0.35)/3.05; mse(\t)=-0.28+0.6*exp(-uu(\t)/0.24); mspr(\t)=mse(\t)+0.05+0.55*uu(\t)^2;}]
+  \miniram[3.6]{Träningsfelet SSE/$n$ kan aldrig öka (MSE kan) – MSPR (validering) vänder uppåt vid överanpassning}
+  \draw[gray,dashed] (1.63,-0.36)--(1.63,0.34);
+  \draw[hd,thick] plot[domain=0.35:3.4,samples=60] (\x,{mse(\x)});
+  \draw[ex,thick] plot[domain=0.35:3.4,samples=60] (\x,{mspr(\x)});
+  \draw[hd,thick] (0.70,0.425)--(0.82,0.425);\node[flab,hd,anchor=west] at (0.83,0.425) {träningsfel};
+  \node[flab,anchor=west] at (1.67,0.12) {lagom};
+  \draw[ex,thick] (1.92,0.425)--(2.04,0.425);\node[flab,ex,anchor=west] at (2.05,0.425) {MSPR (validering)};
+  \node[flab,anchor=south east] at (1.58,-0.48) {$\leftarrow$ underanpassning};
+  \node[flab,anchor=south west] at (1.68,-0.48) {överanpassning $\rightarrow$};
+\end{tikzpicture}
+\end{figrad}
+\textbf{Algoritmer:} best subsets: alla $2^k-1$ modeller (uttömmande). Giriga (ett steg i taget, \emph{inte} garanterat bästa modellen, känsliga för multikollinearitet, kan välja interaktion utan huvudeffekter): bakåteliminering (från full modell, tar bort), framåtval (från tom, lägger till), stegvis (båda). Bästa måttvärde ≠ lämplig modell ⇒ alltid residual\-analys och test efteråt. Kvalitativa variabler hanteras som en grupp.
+
+% ======================================================================
 \sect[cDiag]{Avvikande och inflytelserika observationer}{sec:infl}
 \begin{itemize}
 \item \textbf{Residual} $e_i=y_i-\hat y_i$,\; $\mathrm{Var}(e_i)=\sigma^2(1-h_i)$.\quad \textbf{Standardiserad} $z_i=e_i/s$: antal standardavvikelser från residualernas medelvärde 0. \enk{residualen mätt i antal ”vanliga residualstorlekar” ($s$); $|z|>2$–$3$ är ovanligt stort.}
@@ -622,100 +711,16 @@ Avvikande $Y$ nära $\bar x$ (lågt $h$) flyttar linjen lite; högt $h$ + avvika
 \textbf{Hantering:} (1) leta mät-/inmatningsfel; (2) undersök obs.:ens $X$- och $Y$-värden – vad särskiljer den?; (3) ta bara bort med motivering (fel, annan population) och redovisa; (4) börja med den mest inflytelserika – övriga mått ändras när den tas bort, anpassa om; (5) jämför modellen med/utan.
 
 % ======================================================================
-\sect[cDiag]{Multikollinearitet}{sec:vif}
-Starka samband \emph{mellan} förklarande variabler. Följder: uppblåsta $s_{b_j}$ ⇒ icke-signifikanta $t$-test trots signifikant $F$; instabila skattningar, ”fel” tecken; $\SSq(X_2)\gg\SSq(X_2|X_1)$ (variablerna förklarar samma variation). Prediktioner och $R^2$ påverkas mindre.\\[1pt]
-$\mathrm{VIF}_j=\dfrac{1}{1-R_j^2}$, $R_j^2$ från regression av $X_j$ på övriga $X$ (\emph{utan} $Y$). VIF $=5$ ⇔ $R_j^2=0.8$; VIF $=10$ ⇔ $R_j^2=0.9$. \enk{hur många gånger större variansen för $b_j$ blir för att $X_j$ går att förutsäga ur de andra $X$ – två variabler berättar samma sak och modellen vet inte vem som ska få äran.}\\
-\textbf{Tumregler:} enskilt VIF $>10$ eller medel-VIF $>5$ ⇒ hög risk; enskilt VIF $>5$ = förhöjd risk. Parvis $|r|>0.9$ ⇒ överhängande risk (lösningsförslag). GVIF (kvalitativ variabel): $df=1$ ⇒ GVIF = VIF; annars jämför $\text{GVIF}^{1/(2df)}$ med $\sqrt5\approx2.24$ resp.\ $\sqrt{10}\approx3.16$.
-Polynom/interaktioner ger artificiellt höga VIF – centrera och bedöm grundvariablerna (beräkna GVIF per grundvariabel).\\
-\ex (2024-10-25) Antal bäddar (VIF 35.7), patienter/dag (37.8), sjuksköterskor (7.5) har $r=0.91$–$0.98$ sinsemellan ⇒ multikollinearitet; modell 2 saknar dem (låg risk), modell 1 har två kvar. Lösningen räknar även sjuksköterskor (VIF 7.5 $>5$); medel-VIF modell 3 = 9.4 $>5$.\\
-\textbf{Åtgärder:} ta bort en av de korrelerade variablerna, kombinera dem (kvot/index), centrera, samla mer data.
-
-% ======================================================================
 \sect[cGrund]{Studiedesign, confounding, Simpsons paradox}{sec:design}
-\textbf{Observationsstudie:} vi observerar bara ⇒ endast korrelationssamband, inga kausala slutsatser. \textbf{Experiment:} forskaren styr $X$ (randomisering, kontroll) ⇒ kausala slutsatser möjliga. Korrelation ≠ kausalitet (filmer med Nicolas Cage mot drunkningar).
-\textbf{Confounder} (störfaktor): variabel som påverkar både $X$ och $Y$ ⇒ skenbart/förvrängt samband. \enk{en tredje sak som påverkar både $X$ och $Y$ och lurar oss att tro att $X$ orsakar $Y$ (glassförsäljning och drunkningar: sommaren).} \textbf{Kontrollvariabel}: tas med i modellen för att justera (isolera) effekten av variabeln av intresse (t.ex.\ ålder och kön i en medicinstudie).\\
-\textbf{Simpsons paradox:} ett samband som syns inom varje grupp försvinner eller byter riktning när grupperna slås ihop (näbbredd–näbblängd: positivt inom varje art, negativt totalt). Upptäck: färglägg spridnings-/residualdiagram efter grupp. Åtgärd: inkludera grupperingsvariabeln (ev.\ interaktion). \enk{inom varje grupp går sambandet åt ett håll, men blandar man grupperna ser det ut att gå åt andra hållet.}\\
-\ex (2025-02-28, uppg.\ 3) $e$ mot $\hat y$ markerat per art: Chinstrap har positiva residualer (underskattas), Gentoo negativa (överskattas) ⇒ art påverkar sambandet och bör ingå i modellen.
+\textbf{Observationsstudie:} vi observerar bara ⇒ endast korrelationssamband, inga kausala slutsatser. \textbf{Experiment:} forskaren styr $X$ (randomisering, kontroll) ⇒ kausala slutsatser möjliga.
+\textbf{Confounder} (störfaktor): variabel som påverkar både $X$ och $Y$ ⇒ skenbart/förvrängt samband. \textbf{Kontrollvariabel}: tas med i modellen för att justera (isolera) effekten av variabeln av intresse.
+\textbf{Simpsons paradox:} ett samband som syns inom varje grupp försvinner eller byter riktning när grupperna slås ihop (näbbredd–näbblängd: positivt inom varje art, negativt totalt). Upptäck: färglägg spridnings-/residualdiagram efter grupp. Åtgärd: inkludera grupperingsvariabeln (ev.\ interaktion).
 
 % ======================================================================
-\sect[cBygg]{Modellval och validering}{sec:val}
-{\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
-Mått & Bäst\\\hline
-$R^2$ & högt – men ökar alltid (ej olika storlek)\\
-$R^2_a$ & högt\\
-$s=\sqrt{\MSE}$ & lågt\\
-Mallows $C_p=\dfrac{\SSE_p}{\MSE_{\text{full}}}-(n-2p)$ & $C_p\approx p$ och litet (fulla modellen har alltid $C_p=p$)\\
-$\mathrm{AIC}=n\ln(\SSE/n)+2(p+1)$ & lågt; straffar komplexitet (generaliserbarhet)\\
-$\mathrm{MSPR}=\frac1{n^*}\sum(y^*_i-\hat y^*_i)^2$ & lågt (valideringsdata); $\gg\MSE$ ⇒ överanpassad
-\end{tabular}}\\[1pt]
-($p$ = alla parametrar i delmodellen inkl.\ intercept och varje indikator; 2025-01: 9 var.\ men fulla modellens $C_p=16=p$.) \textbf{Intern} validering: mått på träningsdata ($R^2_a$, AIC, $C_p$). \textbf{Extern}: dela data slumpmässigt i träning ($\ge50$\,\%) och validering ($\ge10$\,\%) och jämför MSPR; testmängd ger väntevärdesriktig skattning för den slutliga modellen; korsvalidering: $m$ grupper turas om. Tidsserier: dela vid en tidpunkt. \enk{$C_p$ jämför delmodellens fel med fulla modellens; $C_p\gg p$ ⇒ viktig variabel saknas, $C_p\approx p$ ⇒ lagom.} \enk{AIC = hur dåligt modellen passar (SSE) + straff per parameter; lägst vinner – säger något om hur den klarar ny data.} \enk{MSPR = modellens genomsnittliga kvadratfel på data den inte sett; MSPR $\gg$ MSE ⇒ den har lärt sig bruset.}
-\textbf{Underanpassning}: för enkel, missar samband. \textbf{Överanpassning}: för komplex, modellerar bruset, generaliserar dåligt.
-\begin{figrad}
-\begin{tikzpicture}[x=\figunit,y=\figunit,declare function={uu(\t)=(\t-0.35)/3.05; mse(\t)=-0.28+0.6*exp(-uu(\t)/0.24); mspr(\t)=mse(\t)+0.05+0.55*uu(\t)^2;}]
-  \miniram[3.6]{Träningsfelet SSE/$n$ kan aldrig öka (MSE kan) – MSPR (validering) vänder uppåt vid överanpassning}
-  \draw[gray,dashed] (1.63,-0.36)--(1.63,0.34);
-  \draw[hd,thick] plot[domain=0.35:3.4,samples=60] (\x,{mse(\x)});
-  \draw[ex,thick] plot[domain=0.35:3.4,samples=60] (\x,{mspr(\x)});
-  \draw[hd,thick] (0.70,0.425)--(0.82,0.425);\node[flab,hd,anchor=west] at (0.83,0.425) {träningsfel};
-  \node[flab,anchor=west] at (1.67,0.12) {lagom};
-  \draw[ex,thick] (1.92,0.425)--(2.04,0.425);\node[flab,ex,anchor=west] at (2.05,0.425) {MSPR (validering)};
-  \node[flab,anchor=south east] at (1.58,-0.48) {$\leftarrow$ underanpassning};
-  \node[flab,anchor=south west] at (1.68,-0.48) {överanpassning $\rightarrow$};
-\end{tikzpicture}
-\end{figrad}
-\textbf{Algoritmer:} best subsets: alla $2^k-1$ modeller (uttömmande). Giriga (ett steg i taget, \emph{inte} garanterat bästa modellen, känsliga för multikollinearitet, kan välja interaktion utan huvudeffekter): bakåteliminering (från full modell, tar bort), framåtval (från tom, lägger till), stegvis (båda). Bästa måttvärde ≠ lämplig modell ⇒ alltid residual\-analys och test efteråt. Kvalitativa variabler hanteras som en grupp.\\
-\ex (2025-01-20) Största modellen (9 var.) bäst på $R^2$ och $R^2_a$; modell 8 bäst på $C_p$ och AIC (straffar komplexitet ⇒ mer tillförlitliga för generaliserbarhet). Boyta–antal rum $r=0.815<0.9$ ⇒ ingen överhängande multikollinearitetsrisk.
-
-% ======================================================================
-\sect[cBygg]{Välj modell – checklista och ex.\ 2025-10-23, uppg.\ 2}{sec:valj}
-(1) \textbf{Lämplighet:} residualdiagram (mönster, varians, normalitet, extremvärden). (2) \textbf{Anpassning mot komplexitet:} $R^2_a$, AIC, $C_p$, $s$ – välj den enklaste modell som förklarar i stort sett lika bra. (3) \textbf{Test:} $F$ för modellen, partiellt $F$ mellan nästlade modeller, $t$ för termerna. (4) \textbf{Multikollinearitet:} korrelationsmatris, VIF. (5) \textbf{Tolkningsbarhet} och hierarki. (6) \textbf{Prediktion} inom definitionsmängden.\\[1pt]
-{\small
-\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
-Modell & $k$ & $R^2_a$ & Bedömning\\\hline
-mod\_1 & 5 & 0.918 & 5 huvudeffekter: krökt $e$ mot $\hat y$ (saknar interaktion); Tomtyta–Boendeyta $r=0.93$; Takhöjd och Tomtyta ej signifikanta\\
-mod\_2 & 3 & 0.418 & utan Eluppvärmt: två grupper i $e$, S-formad QQ ⇒ viktig variabel saknas (Eluppvärmt, $r=0.74$ med $Y$)\\
-mod\_3 & 15 & 0.945 & alla interaktioner upp till 4:e ordningen: bra residualer men överanpassad och svårtolkad\\
-mod\_4 & 3 & 0.941 & Boendeyta × Eluppvärmt: slumpmässig svärm, rak QQ ⇒ \textbf{välj}
-\end{tabular}}\\[1pt]
-Partiellt $F$ (mod\_4 är nästlad i mod\_3): $F=\frac{(624\,728\,614-507\,449\,855)/12}{507\,449\,855/84}=1.62<F_{12,84;0.95}=1.87$ ⇒ extratermerna behövs inte. Modell-$F$ för mod\_4: $\frac{10\,260\,304\,836/3}{624\,728\,614/96}=525.6>F_{3,96;0.95}=2.70$. Interaktion $t=6.46>t_{96;0.975}=1.985$ ⇒ effekten av boendeyta är större för eluppvärmda (189.7 mot 113.5 kr/m$^2$); Eluppvärmt ($t=0.87$) behålls (hierarki). Prediktion (eluppvärmd, 200 m$^2$): $3604.88+113.54\cdot200+1857.10+76.15\cdot200=43\,399.980$ kr/år. Antal rum, takhöjd och tomtyta ingår inte i mod\_4 (tomtyta 1700 > max 1523 hade dessutom varit extrapolering).
-
-% ======================================================================
-\sect[cBygg]{Utvärdera en modell – ”Är modellen bra och lämplig?”}{sec:utvardera}
-\textbf{Lämplig} = antagandena i §\ref{sec:modell} uppfyllda – skriv \emph{vad du ser} och \emph{vad det betyder}; extremvärden/inflytelserika observationer (DFFITS, Cook) – nämn dem och föreslå undersökning. \textbf{Bra} = högt $R^2$/$R^2_a$ (ange siffran), signifikant $F$-test, rimliga och signifikanta koefficienter, ingen allvarlig multikollinearitet, lagom komplex. Avsluta med en samlad bedömning + förbättringsförslag (transformera $Y$, lägg till variabel/interaktion, undersök extremvärden).\\
-\ex (2025-02-28, 1d) ”Förklaringsgraden är hög ($\approx0.91$) och modellen är signifikant enligt $F$-testet. Residualerna är ungefär normalfördelade (klockformat histogram, QQ-punkterna följer linjen) men det finns många extremvärden i båda riktningarna. Variansen ökar med större anpassade värden ⇒ lika varians är inte uppfyllt. Extremvärdena bör undersökas (DFFITS, Cook's distance) och en transformation av $Y$ övervägas.”
-
-% ======================================================================
-\sect[cTenta]{Uppgift 2 steg för steg (i–iv) – ex.\ tenta 2026-10-23}{sec:upp2}
-\textbf{i. Reflektera} – för \emph{varje} modell minst en fördel och en nackdel, med siffror: $R^2_a$ (högre är bättre; fler termer utan högre $R^2_a$ = nackdel); $t$-värden ($|t|>t_{df_E;0.975}\approx2$ ⇒ signifikant på 5\,\%; många icke-signifikanta = nackdel, men en huvudeffekt eller linjär term som ingår i en interaktion eller kvadrat behålls); residualplottar (jämnt band kring 0, QQ längs linjen, inget mönster mot index); uppbyggnad (antal termer, kvadratterm vid krökt samband, interaktion); korrelationsmatrisen (starkt $|r(X,Y)|$ = bra variabel; starkt $|r(X_i,X_j)|$ i samma modell = risk för multikollinearitet, §\ref{sec:vif}). Avsluta med vilka två modeller valet står mellan.\\
-\textbf{ii. Välj med partiellt $F$} (§\ref{sec:partF}): (1) hitta ett \emph{nästlat} par: alla termer i den mindre modellen finns i den större ($X$ och $X_C$ räknas som samma variabel – centrering ändrar inte SSE). (2) Lista \emph{alla} termer som bara finns i den större ⇒ $s$ = antalet ($A{*}B=A+B+A{:}B$; kontroll: $s=df_{E,R}-df_{E,F}$). (3) $H_0$: alla $s$ $\beta=0$; $H_a$: minst ett $\neq0$. (4) $F=\frac{(\SSE_R-\SSE_F)/s}{\SSE_F/df_{E,F}}$. (5) $F>F_{s,\,df_{E,F};\,1-\alpha}$ ⇒ förkasta $H_0$ ⇒ välj den större, annars den mindre (enklare). $F<0$ ⇒ räknefel: modellerna är inte nästlade eller ombytta.\\
-\ex Modell 3 ligger i modell 2. Termer som skiljer: D\_man, ÅlderC, Alkohol, D\_man:ÅlderC ⇒ $s=4=262-258$. $F=\frac{(3891-3839)/4}{3839/258}=\frac{13}{14.88}=0.874<F_{4,258;0.95}\approx2.41$ ⇒ förkasta inte $H_0$ ⇒ välj modell 3. (Tabellens Regression-$df$ är tryckfel, $k+1$ i stället för $k$ – använd Error-$df$.)\\
-\textbf{iii. Tolka} (§\ref{sec:tolk}): skriv modellen med siffror; varje koefficient med värde, enhet, ”i genomsnitt” och ”givet att övriga hålls konstanta”. Intercept: alla $X=0$, centrerade $X$ på sitt medelvärde, dummy i referensgruppen. Interaktion $X{\cdot}D$: lutningen för $X$ är $b_X$ när $D=0$ och $b_X+b_{XD}$ när $D=1$. Centrerad kvadrat: lutningen vid $x$ är $b_1+2b_2(x-\bar x)$, så $b_1$ = lutningen vid medelvärdet; $b_2>0$ ⇒ U-form, $b_2<0$ ⇒ $\cap$-form.\\
-\ex $\widehat{\text{Dep}}=22.553-0.0742\,\text{Akt}+0.0310\,\text{SömnC}+1.5503\,\text{SömnC}^2+1.5548\,\text{Skärm}$. Aktivitet: 1 minut mer per vecka ⇒ depressionen i genomsnitt $0.074$ lägre, givet övriga konstanta. Sömn: U-format med botten vid ca 7 h (nära medelvärdet 6.987) ⇒ både mindre och mer sömn än genomsnittet ger högre förväntad depression. $R^2_a=0.866$.\\
-\textbf{iv. Prediktion:} bara variablerna i den valda modellen; centrera med medelvärdet (Mean) ur summary-tabellen, $x_C=x-\bar x$, och kvadrera \emph{efter} centreringen; dummy 0/1 enligt texten; interaktion = produkten.\\
-\ex Sömn 9 h: SömnC $=9-6.987=2.013$, SömnC$^2=4.052$; $22.553-0.074165\cdot135+0.031049\cdot2.013+1.55034\cdot4.052+1.554821\cdot3=23.55$. (”En man” och alkohol ingår inte i modell 3.)
-
-% ======================================================================
-\sect[cDiag]{Studentiserade residualer på $\alpha$\,\% – ex.\ 2026-10-23, uppg.\ 1c}{sec:stud}
-(1) $\hat y_i$, $e_i$, $\SSE$ och $s=\sqrt{\MSE}=\sqrt{\SSE/(n-2)}$. (2) $h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$ för \emph{varje} observation, inte ett gemensamt $h$ (kontroll: $\sum h_i=p=2$). (3) $r_i=\dfrac{e_i}{s\sqrt{1-h_i}}$. (4) Kritiskt värde, tvåsidigt eftersom en residual kan avvika åt båda hållen: $\pm t_{n-k-1;\,1-\alpha/2}$ (så gör lösningsförslaget). (5) Avvikande om $|r_i|>t_{n-k-1;\,1-\alpha/2}$. (6) Slutsats i ord.\\[1pt]
-{\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2.2pt}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}*{9}{r}@{}}
-$i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\hline
-$e_i$ & 4.34 & 0.34 & 6.98 & $-$4.10 & $-$12.78 & 6.07 & $-$7.59 & 3.15 & 3.60\\
-$h_i$ & 0.12 & 0.12 & 0.37 & 0.16 & 0.11 & 0.71 & 0.13 & 0.11 & 0.17\\
-$r_i$ & 0.64 & 0.05 & 1.22 & $-$0.62 & $\mathbf{-1.88}$ & 1.56 & $-$1.12 & 0.46 & 0.55
-\end{tabular*}}\\[1pt]
-\ex $n=9$, $s=7.224$, $\alpha=0.10$ ⇒ $\pm t_{7;0.95}=\pm1.895$. Störst är obs.\ 5: $|r_5|=1.88<1.895$ ⇒ ingen studentiserad residual är signifikant avvikande på 10\,\%. (Lösningsförslaget räknar med avrundade $e_i$ och får $r_5=-1.864$, samma slutsats.) Obs.\ 6 har hög hävstång: $h_6=0.71>2p/n=0.44$.
-
-% ======================================================================
-\sect[cBygg]{Utblick: logistisk regression och GLM (kap.\ 10–11)}{sec:glm}
-Binär $Y$: $\pi=P(Y=1|X)$, logit $\ln\frac{\pi}{1-\pi}=\mathbf x'\bb$; $e^{b_j}$ = oddskvot: oddset för $Y=1$ multipliceras med $e^{b_j}$ när $X_j$ ökar en enhet. Ingen SSE/$R^2$; Wald: $z=b_j/s_{b_j}$.
-
-% ======================================================================
-\sect[cTenta]{Teorifrågor – korta modellsvar}{sec:teorisvar}
-\textbf{När används polynom, och hur anpassas och tolkas de?} När sambandet mellan $X$ och $Y$ är icke-linjärt (krökt spridningsdiagram eller krökta residualer). Polynomtermerna ($X^2$, $X^3$, …) läggs till som separata variabler och modellen skattas med minsta kvadratmetoden (centrera gärna $X$). Effekten av $X$ tolkas genom att summera alla termers bidrag ($b_1+2b_2x$), inte en term i taget.\\
-\textbf{Förklara Simpsons paradox.} Ett samband som syns inom flera grupper försvinner eller byter riktning när grupperna slås ihop, t.ex.\ positivt samband mellan näbbredd och näbblängd inom varje pingvinart men negativt totalt. Paradoxen kan dölja eller förvränga sambanden i en regressionsmodell ⇒ ta med grupperingsvariabeln.\\
-\textbf{Varför inte $t$-test för en kategorisk variabel med flera nivåer?} Variabeln motsvaras av $c-1$ parametrar; varje $t$-test jämför bara en kategori med referensen (och beror på valet av referens). Hela variabeln: partiellt $F$ ($H_0$: alla $c-1$ $\beta=0$).
+\sect[cGrund]{Teori och matrisform (kortat – inte på de senaste tentorna)}{sec:teori}
+\textbf{Normalekvationer:} $nb_0+b_1\sum x_i=\sum y_i$ och $b_0\sum x_i+b_1\sum x_i^2=\sum x_iy_i$; i matrisform $\X'\X\bbh=\X'\Y$.
+\textbf{Väntevärdesriktiga:} $E(b_j)=\beta_j$, $E(\MSE)=\sigma^2$. Gauss–Markov: OLS har minst varians bland linjära väntevärdesriktiga skattningar (BLUE) under oberoende, $E(E_i)=0$ och lika varians; normalfördelningen behövs för $t$-/$F$-test och intervall.\\
+\textbf{Matrisform:} $\Y=\X\bb+\mathbf E$; $\X$ ($n\times p$): en kolumn ettor (intercept) + en kolumn per förklarande variabel (varje indikator räknas). $\bbh=(\X'\X)^{-1}\X'\Y$, $\hat{\Y}=\mathbf H\Y$, $\mathbf H=\X(\X'\X)^{-1}\X'$; $s^2(\bbh)=\MSE\,(\X'\X)^{-1}$: $s_{b_j}$ = roten ur diagonalelement $j$.
 
 % ======================================================================
 \sect[cTenta]{Tentatips}{sec:tips}
@@ -730,13 +735,16 @@ Binär $Y$: $\pi=P(Y=1|X)$, logit $\ln\frac{\pi}{1-\pi}=\mathbf x'\bb$; $e^{b_j}
 \sect[cTenta]{Vanliga fel att undvika}{sec:fel}
 \begin{itemize}[label=✗]
 \item Fel $df$: $\MSE=\SSE/(n-2)$ i enkel regression (inte $n-1$), allmänt $n-(k+1)$; i partiellt $F$ tas nämnarens $df$ från den \emph{kompletta} modellen.
-\item Glömma ”i genomsnitt” och ”givet att övriga hålls konstanta” i tolkningar.
-\item Ej förkastad $H_0$ ≠ ”inget samband finns” – skriv ”inte tillräckligt stöd för …”.
-\item Kontrollera normalfördelning på $Y$ i stället för på residualerna.
+\item Glömma ”i genomsnitt” och ”givet att övriga hålls konstanta” i tolkningar; glömma att tolka $b_1$ i uppgift 1b.
+\item KI när frågan ber om prediktionsintervall (eller tvärtom) – läs vilken intervalltyp som efterfrågas.
+\item ”Intervallet täcker den skattade lutningen” – nej, det täcker den \emph{sanna} $\beta_1$ med t.ex.\ 95\,\% konfidens.
+\item Ej förkastad $H_0$ ≠ ”inget samband finns” – skriv ”inte tillräckligt stöd för …”. Beslutet måste följa testet: partiellt $F>F_{\text{krit}}$ ⇒ förkasta $H_0$ ⇒ välj den större modellen. Avsluta med en slutsats i sammanhanget.
+\item Partiellt $F$ mellan modeller som inte är nästlade (kan ge $F<0$), eller missa någon term som skiljer ⇒ fel $s$ (lista \emph{alla}; kontroll $s=df_{E,R}-df_{E,F}$).
+\item Kontrollera normalfördelning på $Y$ i stället för på residualerna; glömma oberoende-skissen ($e$ mot ordning).
 \item $t$-test för kategorisk variabel med flera nivåer, eller radernas $p$-värden i ANOVA-tabellen för flera variabler samtidigt (⇒ partiellt $F$).
-\item Jämföra $R^2$ mellan modeller av olika storlek (⇒ $R^2_a$, AIC, $C_p$).
+\item Jämföra $R^2$ mellan modeller av olika storlek (⇒ $R^2_a$, AIC, $C_p$); $R^2_a$ är inte andelen förklarad variation (det är $R^2$).
 \item Ta bort en huvudeffekt som ingår i en interaktion eller ett polynom.
-\item Extrapolera utanför observerade $X$; glömma att centrera $x_0$ (centrerad modell).
+\item Extrapolera utanför observerade $X$; glömma att centrera $x_0$ (centrerad modell) eller kvadrera före centreringen; ta med variabler som inte finns i den valda modellen.
 \end{itemize}
 
 % ======================================================================
