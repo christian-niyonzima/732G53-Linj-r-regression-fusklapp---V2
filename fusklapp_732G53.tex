@@ -697,17 +697,15 @@ Partiellt $F$ (mod\_4 är nästlad i mod\_3): $F=\frac{(624\,728\,614-507\,449\,
 
 % ======================================================================
 \sect[cDiag]{Studentiserade residualer på $\alpha$\,\% – ex.\ 2026-10-23, uppg.\ 1c}{sec:stud}
-(1) $\hat y_i$, $e_i$, $\SSE$ och $s=\sqrt{\SSE/(n-2)}$. (2) $h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$ för \emph{varje} observation, inte ett gemensamt $h$ (kontroll: $\sum h_i=p=2$). (3) $r_i=\dfrac{e_i}{s\sqrt{1-h_i}}$. (4) Jackknife $r_{(-i)}=r_i\sqrt{\dfrac{n-3}{n-2-r_i^2}}\sim t_{n-3}$ (§\ref{sec:infl} med $k=1$). (5) Avvikande om $|r_{(-i)}|>t_{n-3;\,1-\alpha/2}$ (tvåsidigt: avvikelse åt båda hållen). (6) Slutsats i ord.
-\obs Kursen anger inget test för detta. Jämförs i stället $|r_i|$ med $t_{n-2;\,1-\alpha/2}$ kan svaret bli ett annat – skriv vilken metod du använder.\\[1pt]
+(1) $\hat y_i$, $e_i$, $\SSE$ och $s=\sqrt{\MSE}=\sqrt{\SSE/(n-2)}$. (2) $h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$ för \emph{varje} observation, inte ett gemensamt $h$ (kontroll: $\sum h_i=p=2$). (3) $r_i=\dfrac{e_i}{s\sqrt{1-h_i}}$. (4) Kritiskt värde, tvåsidigt eftersom en residual kan avvika åt båda hållen: $\pm t_{n-k-1;\,1-\alpha/2}$ (så gör lösningsförslaget). (5) Avvikande om $|r_i|>t_{n-k-1;\,1-\alpha/2}$. (6) Slutsats i ord.\\[1pt]
 {\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2.2pt}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}*{9}{r}@{}}
 $i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\hline
 $e_i$ & 4.34 & 0.34 & 6.98 & $-$4.10 & $-$12.78 & 6.07 & $-$7.59 & 3.15 & 3.60\\
 $h_i$ & 0.12 & 0.12 & 0.37 & 0.16 & 0.11 & 0.71 & 0.13 & 0.11 & 0.17\\
-$r_i$ & 0.64 & 0.05 & 1.22 & $-$0.62 & $-$1.88 & 1.56 & $-$1.12 & 0.46 & 0.55\\
-$r_{(-i)}$ & 0.61 & 0.05 & 1.27 & $-$0.59 & $\mathbf{-2.47}$ & 1.79 & $-$1.15 & 0.44 & 0.52
+$r_i$ & 0.64 & 0.05 & 1.22 & $-$0.62 & $\mathbf{-1.88}$ & 1.56 & $-$1.12 & 0.46 & 0.55
 \end{tabular*}}\\[1pt]
-\ex $n=9$, $\bar x=178.89$, $S_{xx}=54\,689$, $s=7.224$, $t_{6;0.95}=1.943$: obs.\ 5 ($x=180$, $y=13$) har $|r_{(-5)}|=2.47>1.943$ ⇒ avvikande på 10\,\%: lägre depression än modellen förutsäger. (Med $|r_5|=1.88<t_{7;0.95}=1.895$ vore den inte avvikande.) Obs.\ 6 har hög hävstång: $h_6=0.71>2p/n=0.44$.
+\ex $n=9$, $s=7.224$, $\alpha=0.10$ ⇒ $\pm t_{7;0.95}=\pm1.895$. Störst är obs.\ 5: $|r_5|=1.88<1.895$ ⇒ ingen studentiserad residual är signifikant avvikande på 10\,\%. (Lösningsförslaget räknar med avrundade $e_i$ och får $r_5=-1.864$, samma slutsats.) Obs.\ 6 har hög hävstång: $h_6=0.71>2p/n=0.44$.
 
 % ======================================================================
 \sect[cBygg]{Utblick: logistisk regression och GLM (kap.\ 10–11)}{sec:glm}
