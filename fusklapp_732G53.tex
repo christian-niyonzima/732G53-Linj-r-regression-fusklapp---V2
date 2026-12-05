@@ -44,7 +44,7 @@
   GRUNDER \& RÄKNA FÖR HAND (§1–8): index · verktyg · modell/antaganden · residualmönster · beskrivande statistik · enkel regression · räknarknep · genomräknat exempel\or
   INFERENS \& TOLKNING (§9–19): OLS-teori · hypotesprövning · tolkningsmallar · matrisform · ANOVA · F-test · partiellt F · t-test · prediktion · simultan inferens · R²\or
   MODELLBYGGE \& DIAGNOSTIK (§20–26): indikatorer · interaktioner · polynom · inflytelserika obs. · multikollinearitet · confounding · modellval\or
-  VÄLJ MODELL \& TENTATIPS (§27–33): välj/utvärdera modell · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen\fi}
+  VÄLJ MODELL \& TENTATIPS (§27–35): välj/utvärdera modell · uppgift 2 i–iv · studentiserade residualer · GLM · teorisvar · tentatips · vanliga fel · tabellsamlingen\fi}
 \newcommand{\tsq}[1]{\textcolor{#1}{\rule{5pt}{5pt}}}% temafärgad ruta (sidhuvud, register)
 \fancyhead[L]{\fontsize{6.5}{7}\selectfont\sffamily\textcolor{hd}{\textbf{732G53 fusklapp}}\quad\textbf{Sida \thepage/4:} \pagelabel}
 \fancyhead[R]{\fontsize{6}{7}\selectfont\sffamily
@@ -139,6 +139,7 @@ Källor: hietalai.github.io/statistics-in-r (Del II) och tentor 2024-10-25 – 2
 \tsq{cGrund} & Confounding, kontrollvariabel, Simpsons paradox & §\ref{sec:design} (s.\pageref{sec:design})\\
 \tsq{cBygg} & Välj bästa modell, $C_p$, AIC, validering & §\ref{sec:val} (s.\pageref{sec:val}), §\ref{sec:valj} (s.\pageref{sec:valj})\\
 \tsq{cBygg} & Är modellen bra/lämplig? Jämför modeller (residualer, $R^2_a$) & §\ref{sec:utvardera} (s.\pageref{sec:utvardera})\\
+\tsq{cTenta} & Uppgift 2 i–iv; studentiserade residualer på $\alpha$\,\% & §\ref{sec:upp2} (s.\pageref{sec:upp2}), §\ref{sec:stud} (s.\pageref{sec:stud})\\
 \tsq{cTenta} & Korta svar på teorifrågor & §\ref{sec:teorisvar} (s.\pageref{sec:teorisvar})\\
 \tsq{cTenta} & Läsa tabellsamlingen ($t$, $F$, $z$); QQ-kvantiler för hand & §\ref{sec:tab} (s.\pageref{sec:tab})
 \end{tabular*}}
@@ -683,6 +684,30 @@ Partiellt $F$ (mod\_4 är nästlad i mod\_3): $F=\frac{(624\,728\,614-507\,449\,
 \sect[cBygg]{Utvärdera en modell – ”Är modellen bra och lämplig?”}{sec:utvardera}
 \textbf{Lämplig} = antagandena i §\ref{sec:modell} uppfyllda – skriv \emph{vad du ser} och \emph{vad det betyder}; extremvärden/inflytelserika observationer (DFFITS, Cook) – nämn dem och föreslå undersökning. \textbf{Bra} = högt $R^2$/$R^2_a$ (ange siffran), signifikant $F$-test, rimliga och signifikanta koefficienter, ingen allvarlig multikollinearitet, lagom komplex. Avsluta med en samlad bedömning + förbättringsförslag (transformera $Y$, lägg till variabel/interaktion, undersök extremvärden).\\
 \ex (2025-02-28, 1d) ”Förklaringsgraden är hög ($\approx0.91$) och modellen är signifikant enligt $F$-testet. Residualerna är ungefär normalfördelade (klockformat histogram, QQ-punkterna följer linjen) men det finns många extremvärden i båda riktningarna. Variansen ökar med större anpassade värden ⇒ lika varians är inte uppfyllt. Extremvärdena bör undersökas (DFFITS, Cook's distance) och en transformation av $Y$ övervägas.”
+
+% ======================================================================
+\sect[cTenta]{Uppgift 2 steg för steg (i–iv) – ex.\ tenta 2026-10-23}{sec:upp2}
+\textbf{i. Reflektera} – för \emph{varje} modell minst en fördel och en nackdel, med siffror: $R^2_a$ (högre är bättre; fler termer utan högre $R^2_a$ = nackdel); $t$-värden ($|t|>t_{df_E;0.975}\approx2$ ⇒ signifikant på 5\,\%; många icke-signifikanta = nackdel, men en huvudeffekt eller linjär term som ingår i en interaktion eller kvadrat behålls); residualplottar (jämnt band kring 0, QQ längs linjen, inget mönster mot index); uppbyggnad (antal termer, kvadratterm vid krökt samband, interaktion); korrelationsmatrisen (starkt $|r(X,Y)|$ = bra variabel; starkt $|r(X_i,X_j)|$ i samma modell = risk för multikollinearitet, §\ref{sec:vif}). Avsluta med vilka två modeller valet står mellan.\\
+\textbf{ii. Välj med partiellt $F$} (§\ref{sec:partF}): (1) hitta ett \emph{nästlat} par: alla termer i den mindre modellen finns i den större ($X$ och $X_C$ räknas som samma variabel – centrering ändrar inte SSE). (2) Lista \emph{alla} termer som bara finns i den större ⇒ $s$ = antalet ($A{*}B=A+B+A{:}B$; kontroll: $s=df_{E,R}-df_{E,F}$). (3) $H_0$: alla $s$ $\beta=0$; $H_a$: minst ett $\neq0$. (4) $F=\frac{(\SSE_R-\SSE_F)/s}{\SSE_F/df_{E,F}}$. (5) $F>F_{s,\,df_{E,F};\,1-\alpha}$ ⇒ förkasta $H_0$ ⇒ välj den större, annars den mindre (enklare). $F<0$ ⇒ räknefel: modellerna är inte nästlade eller ombytta.\\
+\ex Modell 3 ligger i modell 2. Termer som skiljer: D\_man, ÅlderC, Alkohol, D\_man:ÅlderC ⇒ $s=4=262-258$. $F=\frac{(3891-3839)/4}{3839/258}=\frac{13}{14.88}=0.874<F_{4,258;0.95}\approx2.41$ ⇒ förkasta inte $H_0$ ⇒ välj modell 3. (Tabellens Regression-$df$ är tryckfel, $k+1$ i stället för $k$ – använd Error-$df$.)\\
+\textbf{iii. Tolka} (§\ref{sec:tolk}): skriv modellen med siffror; varje koefficient med värde, enhet, ”i genomsnitt” och ”givet att övriga hålls konstanta”. Intercept: alla $X=0$, centrerade $X$ på sitt medelvärde, dummy i referensgruppen. Interaktion $X{\cdot}D$: lutningen för $X$ är $b_X$ när $D=0$ och $b_X+b_{XD}$ när $D=1$. Centrerad kvadrat: lutningen vid $x$ är $b_1+2b_2(x-\bar x)$, så $b_1$ = lutningen vid medelvärdet; $b_2>0$ ⇒ U-form, $b_2<0$ ⇒ $\cap$-form.\\
+\ex $\widehat{\text{Dep}}=22.553-0.0742\,\text{Akt}+0.0310\,\text{SömnC}+1.5503\,\text{SömnC}^2+1.5548\,\text{Skärm}$. Aktivitet: 1 minut mer per vecka ⇒ depressionen i genomsnitt $0.074$ lägre, givet övriga konstanta. Sömn: U-format med botten vid ca 7 h (nära medelvärdet 6.987) ⇒ både mindre och mer sömn än genomsnittet ger högre förväntad depression. $R^2_a=0.866$.\\
+\textbf{iv. Prediktion:} bara variablerna i den valda modellen; centrera med medelvärdet (Mean) ur summary-tabellen, $x_C=x-\bar x$, och kvadrera \emph{efter} centreringen; dummy 0/1 enligt texten; interaktion = produkten.\\
+\ex Sömn 9 h: SömnC $=9-6.987=2.013$, SömnC$^2=4.052$; $22.553-0.074165\cdot135+0.031049\cdot2.013+1.55034\cdot4.052+1.554821\cdot3=23.55$. (”En man” och alkohol ingår inte i modell 3.)
+
+% ======================================================================
+\sect[cDiag]{Studentiserade residualer på $\alpha$\,\% – ex.\ 2026-10-23, uppg.\ 1c}{sec:stud}
+(1) $\hat y_i$, $e_i$, $\SSE$ och $s=\sqrt{\SSE/(n-2)}$. (2) $h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$ för \emph{varje} observation, inte ett gemensamt $h$ (kontroll: $\sum h_i=p=2$). (3) $r_i=\dfrac{e_i}{s\sqrt{1-h_i}}$. (4) Jackknife $r_{(-i)}=r_i\sqrt{\dfrac{n-3}{n-2-r_i^2}}\sim t_{n-3}$ (§\ref{sec:infl} med $k=1$). (5) Avvikande om $|r_{(-i)}|>t_{n-3;\,1-\alpha/2}$ (tvåsidigt: avvikelse åt båda hållen). (6) Slutsats i ord.
+\obs Kursen anger inget test för detta. Jämförs i stället $|r_i|$ med $t_{n-2;\,1-\alpha/2}$ kan svaret bli ett annat – skriv vilken metod du använder.\\[1pt]
+{\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}*{9}{r}@{}}
+$i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\hline
+$e_i$ & 4.34 & 0.34 & 6.98 & $-$4.10 & $-$12.78 & 6.07 & $-$7.59 & 3.15 & 3.60\\
+$h_i$ & 0.12 & 0.12 & 0.37 & 0.16 & 0.11 & 0.71 & 0.13 & 0.11 & 0.17\\
+$r_i$ & 0.64 & 0.05 & 1.22 & $-$0.62 & $-$1.88 & 1.56 & $-$1.12 & 0.46 & 0.55\\
+$r_{(-i)}$ & 0.61 & 0.05 & 1.27 & $-$0.59 & $\mathbf{-2.47}$ & 1.79 & $-$1.15 & 0.44 & 0.52
+\end{tabular*}}\\[1pt]
+\ex $n=9$, $\bar x=178.89$, $S_{xx}=54\,689$, $s=7.224$, $t_{6;0.95}=1.943$: obs.\ 5 ($x=180$, $y=13$) har $|r_{(-5)}|=2.47>1.943$ ⇒ avvikande på 10\,\%: lägre depression än modellen förutsäger. (Med $|r_5|=1.88<t_{7;0.95}=1.895$ vore den inte avvikande.) Obs.\ 6 har hög hävstång: $h_6=0.71>2p/n=0.44$.
 
 % ======================================================================
 \sect[cBygg]{Utblick: logistisk regression och GLM (kap.\ 10–11)}{sec:glm}
